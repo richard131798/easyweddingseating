@@ -1,0 +1,1364 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { TEMPLATES } from '../data/templates';
+import { POSTER_SIZES } from '../lib/seatingRenderer';
+import { SITE } from '../config/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `${SITE.name} — Wedding Seating Chart Editor`,
+  applicationCategory: 'DesignApplication',
+  operatingSystem: 'Any (Browser)',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+
+<BaseLayout
+  title="Wedding Seating Chart Editor — Free Online Maker & 300 DPI PDF"
+  description="Paste your guest list, choose from 12 luxury wedding themes, toggle By-Table or A–Z Alphabetical order, and download 300 DPI 18×24, 24×36, A1, or A2 poster PDFs."
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
+    <!-- In-App Browser (Pinterest/FB/IG WebView) PDF Download Guard -->
+    <div id="in-app-browser-banner" class="mb-4 hidden items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950">
+      <span>
+        <strong>Tip for smooth PDF downloads:</strong> You appear to be inside an in-app browser (e.g. Pinterest or Instagram). Tap <strong>⋯</strong> and choose <strong>Open in Safari / Chrome</strong> before downloading your 300 DPI PDF.
+      </span>
+      <button id="btn-dismiss-inapp" type="button" class="shrink-0 rounded-md px-2 py-1 font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer">✕</button>
+    </div>
+
+    <!-- Top Status Bar -->
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-5 py-3.5 shadow-2xs">
+      <div>
+        <h1 class="font-serif text-lg sm:text-xl font-bold text-stone-900">Wedding Seating Chart Studio</h1>
+        <p class="text-xs text-stone-500">
+          <span id="stat-guests">72</span> guests · <span id="stat-tables">9</span> tables · <span class="font-medium text-emerald-800">🔒 100% locally in your browser — guest list never leaves your device</span>
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex items-center rounded-xl border border-stone-200 bg-stone-50 overflow-hidden">
+          <button
+            id="btn-undo"
+            type="button"
+            disabled
+            class="cursor-pointer px-2.5 py-2 text-xs sm:text-sm font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-35 disabled:cursor-not-allowed"
+            title="Undo (Ctrl/Cmd + Z)"
+          >
+            ↶
+          </button>
+          <button
+            id="btn-redo"
+            type="button"
+            disabled
+            class="cursor-pointer border-l border-stone-200 px-2.5 py-2 text-xs sm:text-sm font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-35 disabled:cursor-not-allowed"
+            title="Redo (Ctrl/Cmd + Shift + Z)"
+          >
+            ↷
+          </button>
+        </div>
+        <button
+          id="btn-share-proof"
+          type="button"
+          class="cursor-pointer rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs sm:text-sm font-semibold text-stone-700 hover:bg-stone-100 transition-colors"
+          title="Copy a private read-only proof & cross-device link"
+        >
+          🔗 Share / Send to Phone
+        </button>
+        <button
+          id="btn-free-pdf"
+          type="button"
+          class="cursor-pointer rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-stone-800 hover:bg-stone-50 transition-colors"
+        >
+          Download Free Draft PDF
+        </button>
+        <button
+          id="btn-unlock-pro"
+          type="button"
+          class="cursor-pointer rounded-xl bg-[#2F4538] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#23352B] transition-colors shadow-xs"
+        >
+          Unlock 300 DPI Print Pack ({SITE.priceDisplay}) →
+        </button>
+      </div>
+    </div>
+
+    <!-- Share Link Copied Toast -->
+    <div id="share-toast" class="hidden mb-4 items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-950">
+      <span id="share-toast-msg"></span>
+      <button id="btn-close-share-toast" type="button" class="shrink-0 rounded-md px-2 py-1 font-semibold text-emerald-900 hover:bg-emerald-100 cursor-pointer">✕</button>
+    </div>
+
+    <!-- Calm Post-Free-Draft Email Backup + Share + Upgrade Card -->
+    <div id="post-draft-card" class="hidden mb-5 rounded-2xl border border-emerald-200 bg-white p-4 sm:p-5 shadow-xs">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-sm font-bold text-stone-900">✓ Free Draft PDF Downloaded — Save a Backup Link for Print Day</p>
+          <p class="mt-0.5 text-xs text-stone-500">Email yourself a private link to re-open this exact guest list on desktop or share with your wedding planner, plus our Staples/FedEx foam board checklist.</p>
+        </div>
+        <button id="btn-close-post-draft" type="button" class="text-stone-400 hover:text-stone-700 text-sm font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="mt-3.5 flex flex-wrap items-center gap-2">
+        <input
+          id="backup-email-input"
+          type="email"
+          placeholder="you@example.com (optional — no spam, 1 backup + 24h reminder)"
+          class="flex-1 min-w-[230px] rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 focus:border-[#2F4538] focus:bg-white focus:outline-none"
+        />
+        <button
+          id="btn-send-backup-email"
+          type="button"
+          class="cursor-pointer rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 transition-colors"
+        >
+          📧 Email Backup Link
+        </button>
+        <button
+          id="btn-post-draft-upgrade"
+          type="button"
+          class="cursor-pointer rounded-xl bg-[#2F4538] px-4 py-2 text-xs font-semibold text-white hover:bg-[#23352B] transition-colors"
+        >
+          Remove Watermark ({SITE.priceDisplay} One-Time) →
+        </button>
+      </div>
+      <p id="backup-email-msg" class="mt-2 text-xs font-medium text-emerald-800"></p>
+    </div>
+
+    <!-- Unlocked Pro Download Bar (hidden until unlocked) -->
+    <div id="pro-download-bar" class="hidden mb-5 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-sm font-bold text-emerald-950">✓ Pro Print Pack Unlocked — Unlimited 300 DPI Downloads</p>
+        <p class="text-xs text-emerald-800">Download your print-ready poster plus matching 5×7 table number cards &amp; cut-ready escort cards.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-pro-poster" type="button" class="cursor-pointer rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800">
+          1. 300 DPI Poster PDF
+        </button>
+        <button id="btn-pro-tables" type="button" class="cursor-pointer rounded-xl bg-white border border-emerald-300 px-3.5 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100">
+          2. 5×7 Table Cards PDF
+        </button>
+        <button id="btn-pro-escorts" type="button" class="cursor-pointer rounded-xl bg-white border border-emerald-300 px-3.5 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100">
+          3. Escort Cards PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Split Workspace -->
+    <div class="grid gap-6 lg:grid-cols-12 items-start pb-16 lg:pb-0">
+      <!-- Left Controls (5 cols) -->
+      <div id="editor-form-pane" class="lg:col-span-5 space-y-5">
+        <!-- Step Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 rounded-xl border border-stone-200 bg-white p-1.5 text-xs font-semibold">
+          <button data-tab="style" type="button" class="tab-btn cursor-pointer rounded-lg bg-[#2F4538] px-3 py-2 text-white">1. Theme &amp; Size</button>
+          <button data-tab="header" type="button" class="tab-btn cursor-pointer rounded-lg px-3 py-2 text-stone-600 hover:bg-stone-100">2. Titles &amp; Date</button>
+          <button data-tab="guests" type="button" class="tab-btn cursor-pointer rounded-lg px-3 py-2 text-stone-600 hover:bg-stone-100">3. Guests &amp; CSV</button>
+        </div>
+
+        <!-- Panel 1: Theme, Size & Layout Mode -->
+        <div id="panel-style" class="tab-panel rounded-2xl border border-stone-200 bg-white p-5 space-y-5">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400">Layout Mode (1-Click Switch)</label>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+              <button
+                id="mode-tables"
+                type="button"
+                class="cursor-pointer rounded-xl border-2 border-[#2F4538] bg-[#2F4538]/5 px-3 py-2.5 text-left"
+              >
+                <p class="text-xs font-bold text-stone-900">By Table Grid</p>
+                <p class="text-[11px] text-stone-500">Best for 30–120 guests</p>
+              </button>
+              <button
+                id="mode-alpha"
+                type="button"
+                class="cursor-pointer rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-left hover:border-stone-400"
+              >
+                <p class="text-xs font-bold text-stone-900">Alphabetical A–Z</p>
+                <p class="text-[11px] text-stone-500">Auto-sorted by last name</p>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="poster-size" class="block text-xs font-semibold uppercase tracking-wider text-stone-400">Print Poster Size</label>
+            <select
+              id="poster-size"
+              class="mt-2 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm font-medium text-stone-900 focus:border-[#2F4538] focus:outline-none"
+            >
+              {Object.entries(POSTER_SIZES).map(([key, spec]) => (
+                <option value={key}>{spec.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400">Choose Wedding Theme (12 Styles)</label>
+            <div class="mt-2 grid grid-cols-2 gap-2 max-h-[360px] overflow-y-auto pr-1">
+              {TEMPLATES.map((t) => (
+                <button
+                  type="button"
+                  data-theme={t.slug}
+                  class="theme-btn cursor-pointer flex items-center gap-2.5 rounded-xl border border-stone-200 p-2.5 text-left hover:border-stone-400 transition-all"
+                >
+                  <span
+                    class="h-8 w-8 shrink-0 rounded-lg border shadow-2xs flex items-center justify-center text-[10px] font-serif font-bold"
+                    style={`background:${t.palette.bg}; color:${t.palette.primary}; border-color:${t.palette.accent}`}
+                  >
+                    Aa
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block truncate text-xs font-semibold text-stone-900">{t.shortName}</span>
+                    <span class="block truncate text-[10px] text-stone-500">{t.category}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="font-scale" class="font-semibold text-stone-700">Name Font Scale</label>
+              <span id="font-scale-label" class="font-mono font-semibold text-[#2F4538]">100%</span>
+            </div>
+            <input id="font-scale" type="range" min="85" max="120" step="5" value="100" class="mt-2 w-full accent-[#2F4538] cursor-pointer" />
+          </div>
+
+          <div class="pt-2 flex items-center justify-between border-t border-stone-100">
+            <button type="button" id="btn-reset-demo" class="cursor-pointer rounded-xl border border-stone-200 px-3 py-2 text-xs font-medium text-stone-500 hover:bg-stone-50 hover:text-stone-900">
+              Reset Demo
+            </button>
+            <button type="button" data-goto-tab="header" class="cursor-pointer rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800">
+              Next: Titles &amp; Date →
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel 2: Titles & Date -->
+        <div id="panel-header" class="tab-panel hidden rounded-2xl border border-stone-200 bg-white p-5 space-y-4">
+          <div>
+            <label for="inp-headline" class="block text-xs font-semibold text-stone-700">Main Sign Headline</label>
+            <input id="inp-headline" type="text" class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" value="FIND YOUR SEAT" />
+          </div>
+          <div>
+            <label for="inp-couple" class="block text-xs font-semibold text-stone-700">Couple Names</label>
+            <input id="inp-couple" type="text" class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" value="CLARA & BENJAMIN" />
+          </div>
+          <div>
+            <label for="inp-date" class="block text-xs font-semibold text-stone-700">Wedding Date &amp; Location</label>
+            <input id="inp-date" type="text" class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" value="OCTOBER 18, 2026 · NAPA VALLEY, CALIFORNIA" />
+          </div>
+          <div>
+            <label for="inp-footer" class="block text-xs font-semibold text-stone-700">Bottom Footer Note (Optional)</label>
+            <input id="inp-footer" type="text" class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" value="WE ARE SO GLAD YOU ARE HERE TO CELEBRATE WITH US" />
+          </div>
+          <div class="pt-2 flex items-center justify-between border-t border-stone-100">
+            <button type="button" data-goto-tab="style" class="cursor-pointer rounded-xl border border-stone-300 px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50">
+              ← Back
+            </button>
+            <button type="button" data-goto-tab="guests" class="cursor-pointer rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800">
+              Next: Guests &amp; CSV →
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel 3: Guests & CSV Importer -->
+        <div id="panel-guests" class="tab-panel hidden rounded-2xl border border-stone-200 bg-white p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 p-3">
+            <span class="text-[11px] font-semibold text-stone-600">Try Sample Size:</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-sample-guests="50" class="cursor-pointer rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-700 hover:border-[#2F4538]">50 Guests</button>
+              <button type="button" data-sample-guests="100" class="cursor-pointer rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-700 hover:border-[#2F4538]">100 Guests</button>
+              <button type="button" data-sample-guests="150" class="cursor-pointer rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-700 hover:border-[#2F4538]">150 Guests</button>
+              <button type="button" id="btn-download-csv" class="cursor-pointer rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100">↓ CSV Template</button>
+            </div>
+          </div>
+
+          <div id="csv-dropzone" class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 space-y-2 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs font-bold text-emerald-950">Upload .CSV or Paste from Excel / Google Sheets</p>
+              <div class="flex items-center gap-1.5">
+                <label for="csv-file-input" class="cursor-pointer rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100">
+                  ↑ Upload .CSV
+                </label>
+                <input id="csv-file-input" type="file" accept=".csv,.txt,text/csv" class="hidden" />
+                <button id="btn-apply-csv" type="button" class="cursor-pointer rounded-lg bg-[#2F4538] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#23352B]">
+                  Import Text
+                </button>
+              </div>
+            </div>
+            <textarea
+              id="csv-input"
+              rows="4"
+              placeholder="Drop a .csv file here or paste rows:&#10;Evelyn Carter, Table 1&#10;Daniel Carter, Table 1&#10;Hannah Alvarez, Table 2"
+              class="w-full rounded-lg border border-emerald-200 bg-white p-2 font-mono text-xs text-stone-800"
+            ></textarea>
+            <p class="text-[11px] text-emerald-800">Supports Excel, Google Sheets, Zola &amp; The Knot exports (<code>Guest Name, Table Name</code>). 100% local in browser.</p>
+          </div>
+
+          <!-- Duplicate Guest Warning (auto-hidden when 0 duplicates) -->
+          <div id="duplicate-alert" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900"></div>
+
+          <!-- Instant Guest Search -->
+          <div class="flex items-center gap-2">
+            <input
+              id="guest-search"
+              type="search"
+              placeholder="Search guest name to find their table..."
+              class="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-800 focus:border-[#2F4538] focus:outline-none"
+            />
+            <span id="guest-search-result" class="text-[11px] font-semibold text-[#2F4538]"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+            <div>
+              <p class="text-xs font-bold text-amber-950">⚡ Smart Auto-Seat &amp; Balance Tables</p>
+              <p class="text-[11px] text-amber-900">Keeps same-surname families together &amp; removes exact duplicates.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="auto-seat-size" class="rounded-lg border border-amber-300 bg-white px-2 py-1 text-[11px] font-semibold text-stone-800">
+                <option value="8">8 / table</option>
+                <option value="10" selected>10 / table</option>
+                <option value="12">12 / table</option>
+              </select>
+              <button id="btn-auto-seat" type="button" class="cursor-pointer rounded-lg bg-[#2F4538] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#23352B]">
+                ⚡ Auto-Seat
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Tables &amp; Guest Lists</p>
+            <button id="btn-add-table" type="button" class="cursor-pointer rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold text-stone-800 hover:bg-stone-50">
+              + Add Table
+            </button>
+          </div>
+          <div id="tables-editor-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
+
+          <div class="pt-2 flex items-center justify-between border-t border-stone-100">
+            <button type="button" data-goto-tab="header" class="cursor-pointer rounded-xl border border-stone-300 px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50">
+              ← Back
+            </button>
+            <button type="button" id="btn-finish-unlock" class="cursor-pointer rounded-xl bg-[#2F4538] px-4 py-2 text-xs font-semibold text-white hover:bg-[#23352B]">
+              Download 300 DPI Pack →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Live Preview Canvas (7 cols, Sticky on Desktop) -->
+      <div id="editor-preview-pane" class="hidden lg:block lg:col-span-7 lg:sticky lg:top-20">
+        <div class="rounded-2xl border border-stone-200 bg-stone-100/80 p-4 sm:p-6 flex flex-col items-center">
+          <div class="mb-3 flex w-full flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex rounded-xl border border-stone-200 bg-white p-1 text-xs font-semibold">
+              <button type="button" data-preview-view="poster" class="preview-view-btn cursor-pointer rounded-lg bg-[#2F4538] px-3 py-1.5 text-white">
+                1. Poster Sign
+              </button>
+              <button type="button" data-preview-view="table-card" class="preview-view-btn cursor-pointer rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100">
+                2. 5×7 Table Card
+              </button>
+              <button type="button" data-preview-view="escort-cards" class="preview-view-btn cursor-pointer rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100">
+                3. Escort Cards
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="preview-meta" class="text-[11px] font-medium text-stone-500">Live Preview · 18×24 in · By Table</span>
+              <button id="btn-quick-mode" type="button" class="cursor-pointer rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#2F4538] hover:border-[#2F4538]" title="Instant switch between By Table and Alphabetical A–Z seating poster">
+                ⇄ Switch to A–Z
+              </button>
+              <button id="btn-zoom-proof" type="button" class="cursor-pointer rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-700 hover:border-[#2F4538]">
+                🔍 Zoom Proof
+              </button>
+            </div>
+          </div>
+          <div id="seating-checker-bar" class="mb-3 flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-stone-200 bg-white px-3 py-2 text-[11px]">
+            <span id="chk-dupes" class="font-semibold text-emerald-700">✓ 0 Duplicate Names</span>
+            <span id="chk-cap" class="font-semibold text-emerald-700">✓ Table Sizes Balanced</span>
+            <span id="chk-poster-fit" class="font-semibold text-emerald-700">✓ Poster Readability OK (300 DPI)</span>
+          </div>
+          <div class="w-full max-w-[560px] rounded-xl bg-white p-2 shadow-xl border border-stone-200">
+            <canvas id="seating-canvas" title="Click to zoom full screen" class="w-full h-auto block rounded-lg cursor-zoom-in"></canvas>
+          </div>
+          <!-- 5x7 Table Card Pager (visible only in table-card preview mode) -->
+          <div id="table-card-pager" class="hidden mt-3 flex items-center gap-3 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs shadow-2xs">
+            <button id="btn-prev-table-card" type="button" class="cursor-pointer rounded-full px-2.5 py-1 font-semibold text-stone-700 hover:bg-stone-100">‹ Prev</button>
+            <span id="table-card-pager-label" class="font-mono text-[11px] font-semibold text-stone-900">Table 1 of 9</span>
+            <button id="btn-next-table-card" type="button" class="cursor-pointer rounded-full px-2.5 py-1 font-semibold text-stone-700 hover:bg-stone-100">Next ›</button>
+          </div>
+          <MicroFeedbackBar />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Floating Edit / Live Preview Switcher -->
+  <div id="mobile-pane-switcher" class="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-stone-300 bg-white/95 p-1 shadow-xl backdrop-blur-xs lg:hidden">
+    <button id="btn-mobile-edit" type="button" class="cursor-pointer rounded-full bg-[#2F4538] px-4 py-2 text-xs font-semibold text-white">
+      ✏️ Edit Guests
+    </button>
+    <button id="btn-mobile-preview" type="button" class="cursor-pointer rounded-full px-4 py-2 text-xs font-semibold text-stone-600">
+      👁️ Poster Preview
+    </button>
+  </div>
+
+  <!-- Fullscreen Zoom Proof Modal -->
+  <div id="zoom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
+    <div class="relative max-h-[92vh] max-w-[92vw] overflow-auto rounded-2xl bg-white p-3 shadow-2xl">
+      <button id="btn-close-zoom" type="button" class="sticky top-2 float-right z-10 cursor-pointer rounded-full bg-stone-900/90 px-3 py-1 text-xs font-semibold text-white hover:bg-stone-800">
+        ✕ Close Proof
+      </button>
+      <img id="zoom-proof-img" alt="High-resolution seating chart proof" class="block max-h-[85vh] w-auto rounded-lg" />
+    </div>
+  </div>
+
+  <!-- Unlock Modal -->
+  <div id="unlock-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+            One-Time Payment · No Subscription
+          </span>
+          <h2 class="mt-2 font-serif text-xl font-bold text-stone-900">Unlock 300 DPI Wedding Print Pack</h2>
+        </div>
+        <button id="btn-close-modal" type="button" class="cursor-pointer text-stone-400 hover:text-stone-900 text-lg leading-none">✕</button>
+      </div>
+
+      <ul class="space-y-2 text-xs text-stone-600">
+        <li>✓ <strong>Unlimited Free Re-Downloads for Last-Minute RSVP Changes</strong> (Etsy designers charge $15+ per edit!)</li>
+        <li>✓ <strong>300 DPI Watermark-Free Poster PDF</strong> (18×24", 24×36", A1, A2, Letter, A4 — ready for Staples/FedEx foam board)</li>
+        <li>✓ <strong>Matching 5×7" Table Number Cards + Cut-Ready Escort Cards PDF</strong> (Compare to $45–$60 Etsy bundles)</li>
+        <li>✓ <strong>14-Day Money-Back Guarantee</strong> + instant unlock code emailed via Resend</li>
+      </ul>
+
+      <a
+        id="checkout-link"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="block w-full rounded-xl bg-[#2F4538] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[#23352B] transition-colors"
+      >
+        Pay {SITE.priceDisplay} with Card / Apple Pay →
+      </a>
+
+      <a
+        id="backup-checkout-link"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden block w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-center text-xs font-semibold text-stone-700 hover:bg-stone-50 transition-colors"
+      >
+        Or Pay {SITE.priceDisplay} via PayPal / Card (Payhip) →
+      </a>
+
+      <div id="paid-return-banner" class="hidden rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-medium text-emerald-950">
+        ✓ <strong>Payment received!</strong> Enter the email address you used at checkout below to unlock your 300 DPI Print Pack immediately.
+      </div>
+
+      <div class="border-t border-stone-100 pt-4">
+        <label for="unlock-code-input" class="block text-xs font-semibold text-stone-700">Already paid? Enter your Unlock Code or Order Email</label>
+        <div class="mt-2 flex gap-2">
+          <input
+            id="unlock-code-input"
+            type="text"
+            placeholder="EWS-XXXX-XXXX or email"
+            class="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-xs"
+          />
+          <button id="btn-verify-code" type="button" class="cursor-pointer rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800">
+            Unlock
+          </button>
+        </div>
+        <p id="unlock-msg" class="mt-2 text-xs text-stone-500"></p>
+        <div class="mt-2.5">
+          <button id="btn-toggle-resend" type="button" class="text-xs font-medium text-[#2F4538] underline hover:text-stone-900 cursor-pointer">
+            Didn't receive your unlock email? Resend code
+          </button>
+          <div id="resend-code-box" class="mt-2 hidden rounded-lg border border-stone-200 bg-stone-50 p-2.5">
+            <div class="flex gap-2">
+              <input id="resend-email-input" type="email" placeholder="Enter your checkout email" class="flex-1 rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs" />
+              <button id="btn-resend-submit" type="button" class="rounded-md bg-[#2F4538] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#23352B] cursor-pointer">Resend</button>
+            </div>
+            <p id="resend-code-msg" class="mt-1.5 text-[11px] text-stone-600"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import {
+      getDefaultChartData,
+      generateSampleWedding,
+      exportTablesToCsv,
+      findDuplicateGuests,
+      parseCsvGuestList,
+      renderSeatingPoster,
+      renderTableNumberPreview,
+      renderEscortCardsPreview,
+      exportPosterPdf,
+      exportTableNumberCardsPdf,
+      exportEscortCardsPdf,
+      POSTER_SIZES,
+      type SeatingChartData,
+      type PosterSizeKey,
+    } from '../lib/seatingRenderer';
+    import { encodeChartState, decodeChartState, extractChartHash } from '../lib/shareCodec';
+
+    function trackEvent(type: string, meta = '') {
+      try {
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type, path: '/editor/', meta }),
+          keepalive: true,
+        }).catch(() => {});
+      } catch {}
+    }
+
+    let previewView: 'poster' | 'table-card' | 'escort-cards' = 'poster';
+    let tableCardIdx = 0;
+
+    const STORAGE_KEY = 'ews_chart_state_v1';
+    const UNLOCK_KEY = 'ews_pro_unlocked_v1';
+
+    const params = new URLSearchParams(location.search);
+    const urlTheme = params.get('theme');
+    const urlSize = params.get('size') as PosterSizeKey | null;
+    const urlMode = params.get('mode') as 'tables' | 'alphabetical' | null;
+    const urlGuests = Number(params.get('guests') || '0');
+
+    let state: SeatingChartData = getDefaultChartData(urlTheme || 'botanical-eucalyptus');
+    const hashEncoded = extractChartHash(window.location.hash);
+    const hashState = hashEncoded ? decodeChartState(hashEncoded) : null;
+    if (hashState) {
+      state = hashState;
+    } else {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.tables)) state = { ...state, ...parsed };
+        }
+      } catch {}
+    }
+    if (urlTheme) state.templateSlug = urlTheme;
+    if (urlSize && POSTER_SIZES[urlSize]) state.size = urlSize;
+    if (urlMode === 'tables' || urlMode === 'alphabetical') state.mode = urlMode;
+    if (urlGuests === 50 || urlGuests === 100 || urlGuests === 150) {
+      state.tables = generateSampleWedding(urlGuests);
+      if (urlGuests === 150) state.size = '24x36';
+    }
+
+    const canvas = document.getElementById('seating-canvas') as HTMLCanvasElement;
+    const statGuests = document.getElementById('stat-guests')!;
+    const statTables = document.getElementById('stat-tables')!;
+    const previewMeta = document.getElementById('preview-meta')!;
+    const sizeSelect = document.getElementById('poster-size') as HTMLSelectElement;
+    const inpHeadline = document.getElementById('inp-headline') as HTMLInputElement;
+    const inpCouple = document.getElementById('inp-couple') as HTMLInputElement;
+    const inpDate = document.getElementById('inp-date') as HTMLInputElement;
+    const inpFooter = document.getElementById('inp-footer') as HTMLInputElement;
+    const tablesListEl = document.getElementById('tables-editor-list')!;
+    const proBar = document.getElementById('pro-download-bar')!;
+    const unlockModal = document.getElementById('unlock-modal')!;
+    const checkoutLink = document.getElementById('checkout-link') as HTMLAnchorElement;
+    const backupCheckoutLink = document.getElementById('backup-checkout-link') as HTMLAnchorElement | null;
+    const unlockMsg = document.getElementById('unlock-msg')!;
+    const unlockInput = document.getElementById('unlock-code-input') as HTMLInputElement;
+
+    let isUnlocked = localStorage.getItem(UNLOCK_KEY) === '1';
+
+    // 30-Step Undo / Redo History Stack
+    const undoStack: string[] = [];
+    const redoStack: string[] = [];
+    let isRestoringHistory = false;
+    let historyTimer: any = null;
+    let lastRecordedSnap = JSON.stringify(state);
+    function updateHistoryButtons() {
+      const u = document.getElementById('btn-undo') as HTMLButtonElement | null;
+      const r = document.getElementById('btn-redo') as HTMLButtonElement | null;
+      if (u) u.disabled = undoStack.length === 0;
+      if (r) r.disabled = redoStack.length === 0;
+    }
+    function pushHistoryNow() {
+      if (isRestoringHistory) return;
+      const snap = JSON.stringify(state);
+      if (snap === lastRecordedSnap) return;
+      undoStack.push(lastRecordedSnap);
+      if (undoStack.length > 30) undoStack.shift();
+      redoStack.length = 0;
+      lastRecordedSnap = snap;
+      updateHistoryButtons();
+    }
+    function restoreHistorySnap(snap: string) {
+      isRestoringHistory = true;
+      try {
+        state = JSON.parse(snap);
+        lastRecordedSnap = snap;
+        sizeSelect.value = state.size;
+        inpHeadline.value = state.headline;
+        inpCouple.value = state.coupleNames;
+        inpDate.value = state.weddingDate;
+        inpFooter.value = state.footerNote;
+        renderTablesEditor();
+        saveAndRender();
+      } finally {
+        isRestoringHistory = false;
+        updateHistoryButtons();
+      }
+    }
+    function doUndo() {
+      if (!undoStack.length) return;
+      clearTimeout(historyTimer);
+      redoStack.push(JSON.stringify(state));
+      restoreHistorySnap(undoStack.pop()!);
+    }
+    function doRedo() {
+      if (!redoStack.length) return;
+      clearTimeout(historyTimer);
+      undoStack.push(JSON.stringify(state));
+      restoreHistorySnap(redoStack.pop()!);
+    }
+    document.getElementById('btn-undo')?.addEventListener('click', doUndo);
+    document.getElementById('btn-redo')?.addEventListener('click', doRedo);
+    window.addEventListener('keydown', (e) => {
+      if (!(e.metaKey || e.ctrlKey)) return;
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      const k = e.key.toLowerCase();
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); doUndo(); }
+      else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); doRedo(); }
+    });
+
+    // Mobile Edit / Poster Preview floating switcher
+    function setMobilePane(pane: 'edit' | 'preview') {
+      const f = document.getElementById('editor-form-pane');
+      const p = document.getElementById('editor-preview-pane');
+      const bE = document.getElementById('btn-mobile-edit');
+      const bP = document.getElementById('btn-mobile-preview');
+      if (!f || !p) return;
+      if (pane === 'preview') {
+        f.classList.add('hidden', 'lg:block');
+        p.classList.remove('hidden');
+        bP?.classList.add('bg-[#2F4538]', 'text-white');
+        bP?.classList.remove('text-stone-600');
+        bE?.classList.remove('bg-[#2F4538]', 'text-white');
+        bE?.classList.add('text-stone-600');
+      } else {
+        f.classList.remove('hidden');
+        p.classList.add('hidden', 'lg:block');
+        bE?.classList.add('bg-[#2F4538]', 'text-white');
+        bE?.classList.remove('text-stone-600');
+        bP?.classList.remove('bg-[#2F4538]', 'text-white');
+        bP?.classList.add('text-stone-600');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.getElementById('btn-mobile-edit')?.addEventListener('click', () => setMobilePane('edit'));
+    document.getElementById('btn-mobile-preview')?.addEventListener('click', () => setMobilePane('preview'));
+
+    function saveAndRender() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+      if (!isRestoringHistory) {
+        clearTimeout(historyTimer);
+        historyTimer = setTimeout(pushHistoryNow, 450);
+      }
+      const qm = document.getElementById('btn-quick-mode');
+      if (qm) qm.textContent = state.mode === 'tables' ? '⇄ Switch to A–Z' : '⇄ Switch to Tables';
+      const totalGuests = state.tables.reduce((acc, t) => acc + t.guests.filter((g) => g.trim()).length, 0);
+      statGuests.textContent = String(totalGuests);
+      statTables.textContent = String(state.tables.length);
+
+      // Live Pre-Print Mistake-Proof Checker (duplicates, table overload, poster readability)
+      const dupesEl = document.getElementById('chk-dupes');
+      const capEl = document.getElementById('chk-cap');
+      const fitEl = document.getElementById('chk-poster-fit');
+      if (dupesEl) {
+        const dupes = findDuplicateGuests(state.tables);
+        if (dupes.length > 0) {
+          dupesEl.textContent = `⚠ ${dupes.length} Duplicate Guest${dupes.length > 1 ? 's' : ''} (${dupes[0]})`;
+          dupesEl.className = 'font-bold text-rose-700';
+        } else {
+          dupesEl.textContent = '✓ 0 Duplicate Names';
+          dupesEl.className = 'font-semibold text-emerald-700';
+        }
+      }
+      if (capEl) {
+        const overloaded = state.tables.find((t) => t.guests.filter((g) => g.trim()).length > 12);
+        const emptyTbl = state.tables.find((t) => t.guests.filter((g) => g.trim()).length === 0);
+        if (overloaded) {
+          const cnt = overloaded.guests.filter((g) => g.trim()).length;
+          capEl.textContent = `⚠ ${overloaded.name || 'Table'} has ${cnt} guests (>12 tight for round tables)`;
+          capEl.className = 'font-bold text-amber-700';
+        } else if (emptyTbl) {
+          capEl.textContent = `⚠ Empty table: ${emptyTbl.name || 'Untitled'}`;
+          capEl.className = 'font-bold text-amber-700';
+        } else {
+          capEl.textContent = '✓ Table Sizes Balanced (≤12/table)';
+          capEl.className = 'font-semibold text-emerald-700';
+        }
+      }
+      if (fitEl) {
+        const smallPoster = state.size === '18x24' || state.size === 'a2' || state.size === 'letter' || state.size === 'a4';
+        if (totalGuests > 110 && smallPoster) {
+          fitEl.textContent = `⚠ ${totalGuests} guests: Pick 24×36" or A1 for crisp aisle readability`;
+          fitEl.className = 'font-bold text-amber-700';
+        } else {
+          fitEl.textContent = `✓ ${POSTER_SIZES[state.size]?.shortLabel || state.size} 300 DPI Readability OK`;
+          fitEl.className = 'font-semibold text-emerald-700';
+        }
+      }
+      const pagerEl = document.getElementById('table-card-pager')!;
+      const pagerLabel = document.getElementById('table-card-pager-label')!;
+      const validTables = state.tables.filter((t) => t.name.trim());
+      if (validTables.length && tableCardIdx >= validTables.length) tableCardIdx = 0;
+
+      if (previewView === 'poster') {
+        previewMeta.textContent = `Live Preview · ${POSTER_SIZES[state.size].label} · ${state.mode === 'tables' ? 'By Table' : 'Alphabetical A–Z'}`;
+        renderSeatingPoster(canvas, state, { targetWidthPx: 1200, watermark: false });
+        pagerEl.classList.add('hidden');
+      } else if (previewView === 'table-card') {
+        const curName = validTables[tableCardIdx]?.name || 'Table 1';
+        previewMeta.textContent = `Included in Print Pack · 5×7 in Table Number Cards (${validTables.length} Cards)`;
+        renderTableNumberPreview(canvas, state, tableCardIdx);
+        pagerLabel.textContent = `${curName} (${tableCardIdx + 1} / ${Math.max(1, validTables.length)})`;
+        pagerEl.classList.remove('hidden');
+      } else {
+        previewMeta.textContent = 'Included in Print Pack · Cut-Ready Escort Cards (8 per Sheet)';
+        renderEscortCardsPreview(canvas, state);
+        pagerEl.classList.add('hidden');
+      }
+
+      // Live Duplicate Guest Detection
+      const dupEl = document.getElementById('duplicate-alert');
+      if (dupEl) {
+        const dups = findDuplicateGuests(state.tables);
+        if (dups.length > 0) {
+          dupEl.innerHTML = `<strong>⚠ Duplicate Guest${dups.length > 1 ? 's' : ''} Detected:</strong> ` +
+            dups.map((d) => `${d.name} (${d.tables.join(' & ')})`).join(' · ');
+          dupEl.classList.remove('hidden');
+        } else {
+          dupEl.classList.add('hidden');
+        }
+      }
+
+      document.querySelectorAll('.preview-view-btn').forEach((btn) => {
+        const v = btn.getAttribute('data-preview-view');
+        if (v === previewView) {
+          btn.className = 'preview-view-btn cursor-pointer rounded-lg bg-[#2F4538] px-3 py-1.5 text-white';
+        } else {
+          btn.className = 'preview-view-btn cursor-pointer rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100';
+        }
+      });
+
+      // Active theme highlight
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        const slug = btn.getAttribute('data-theme');
+        if (slug === state.templateSlug) {
+          btn.classList.add('border-[#2F4538]', 'ring-2', 'ring-[#2F4538]/20', 'bg-stone-50');
+        } else {
+          btn.classList.remove('border-[#2F4538]', 'ring-2', 'ring-[#2F4538]/20', 'bg-stone-50');
+        }
+      });
+
+      // Mode buttons
+      const mTab = document.getElementById('mode-tables')!;
+      const mAlp = document.getElementById('mode-alpha')!;
+      if (state.mode === 'tables') {
+        mTab.className = 'cursor-pointer rounded-xl border-2 border-[#2F4538] bg-[#2F4538]/5 px-3 py-2.5 text-left';
+        mAlp.className = 'cursor-pointer rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-left hover:border-stone-400';
+      } else {
+        mAlp.className = 'cursor-pointer rounded-xl border-2 border-[#2F4538] bg-[#2F4538]/5 px-3 py-2.5 text-left';
+        mTab.className = 'cursor-pointer rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-left hover:border-stone-400';
+      }
+
+      if (isUnlocked) proBar.classList.remove('hidden');
+    }
+
+    function renderTablesEditor() {
+      tablesListEl.innerHTML = '';
+      state.tables.forEach((tbl, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'rounded-xl border border-stone-200 bg-stone-50/70 p-3 space-y-2';
+        wrap.innerHTML = `
+          <div class="flex items-center gap-2">
+            <input data-tname="${idx}" type="text" value="${tbl.name.replace(/"/g, '&quot;')}" class="flex-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold text-stone-900" />
+            <button data-tdel="${idx}" type="button" class="cursor-pointer rounded-lg px-2 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-50">Remove</button>
+          </div>
+          <textarea data-tguests="${idx}" rows="4" class="w-full rounded-lg border border-stone-200 bg-white p-2 text-xs text-stone-700" placeholder="One guest name per line">${tbl.guests.join('\n')}</textarea>
+        `;
+        tablesListEl.appendChild(wrap);
+      });
+
+      tablesListEl.querySelectorAll('input[data-tname]').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const i = Number((e.target as HTMLElement).getAttribute('data-tname'));
+          state.tables[i].name = (e.target as HTMLInputElement).value;
+          saveAndRender();
+        });
+      });
+      tablesListEl.querySelectorAll('textarea[data-tguests]').forEach((ta) => {
+        ta.addEventListener('input', (e) => {
+          const i = Number((e.target as HTMLElement).getAttribute('data-tguests'));
+          state.tables[i].guests = (e.target as HTMLTextAreaElement).value.split(/\r?\n/);
+          saveAndRender();
+        });
+      });
+      tablesListEl.querySelectorAll('button[data-tdel]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const i = Number((e.target as HTMLElement).getAttribute('data-tdel'));
+          if (state.tables.length <= 1) return;
+          state.tables.splice(i, 1);
+          renderTablesEditor();
+          saveAndRender();
+        });
+      });
+    }
+
+    function switchTab(target: string) {
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        if (b.getAttribute('data-tab') === target) {
+          b.className = 'tab-btn cursor-pointer rounded-lg bg-[#2F4538] px-3 py-2 text-white';
+        } else {
+          b.className = 'tab-btn cursor-pointer rounded-lg px-3 py-2 text-stone-600 hover:bg-stone-100';
+        }
+      });
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`panel-${target}`)?.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        if (target) switchTab(target);
+      });
+    });
+
+    document.querySelectorAll('[data-goto-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-goto-tab');
+        if (target) switchTab(target);
+      });
+    });
+
+    document.querySelectorAll('.preview-view-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = btn.getAttribute('data-preview-view') as 'poster' | 'table-card' | 'escort-cards';
+        if (v) {
+          previewView = v;
+          saveAndRender();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-sample-guests]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const n = Number(btn.getAttribute('data-sample-guests')) as 50 | 100 | 150;
+        state.tables = generateSampleWedding(n);
+        if (n >= 150) {
+          state.size = '24x36';
+          sizeSelect.value = '24x36';
+          state.mode = 'alphabetical';
+        }
+        renderTablesEditor();
+        saveAndRender();
+      });
+    });
+
+    document.getElementById('btn-download-csv')?.addEventListener('click', () => {
+      const csv = exportTablesToCsv(state.tables);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wedding-guest-list-template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Hydrate inputs
+    sizeSelect.value = state.size;
+    inpHeadline.value = state.headline;
+    inpCouple.value = state.coupleNames;
+    inpDate.value = state.weddingDate;
+    inpFooter.value = state.footerNote;
+
+    sizeSelect.addEventListener('change', () => { state.size = sizeSelect.value as PosterSizeKey; saveAndRender(); });
+    inpHeadline.addEventListener('input', () => { state.headline = inpHeadline.value; saveAndRender(); });
+    inpCouple.addEventListener('input', () => { state.coupleNames = inpCouple.value; saveAndRender(); });
+    inpDate.addEventListener('input', () => { state.weddingDate = inpDate.value; saveAndRender(); });
+    inpFooter.addEventListener('input', () => { state.footerNote = inpFooter.value; saveAndRender(); });
+
+    document.getElementById('mode-tables')!.addEventListener('click', () => { state.mode = 'tables'; saveAndRender(); });
+    document.getElementById('mode-alpha')!.addEventListener('click', () => { state.mode = 'alphabetical'; saveAndRender(); });
+    document.getElementById('btn-quick-mode')?.addEventListener('click', () => {
+      state.mode = state.mode === 'tables' ? 'alphabetical' : 'tables';
+      saveAndRender();
+    });
+
+    // Smart Auto-Seat: groups guests by surname/household, deduplicates, and balances into N seats/table
+    document.getElementById('btn-auto-seat')?.addEventListener('click', () => {
+      const cap = Math.max(4, Math.min(16, Number((document.getElementById('auto-seat-size') as HTMLSelectElement)?.value || 10)));
+      const rawCsv = ((document.getElementById('csv-input') as HTMLTextAreaElement)?.value || '').trim();
+      let pool: string[] = [];
+      if (rawCsv) {
+        // Support plain 1-guest-per-line paste OR CSV "Name, Group/Table"
+        for (const line of rawCsv.split(/\r?\n/)) {
+          const clean = line.trim();
+          if (!clean) continue;
+          const firstCol = clean.split(',')[0].replace(/^["']|["']$/g, '').trim();
+          if (firstCol && !/^guest\s*name$/i.test(firstCol) && !/^name$/i.test(firstCol)) pool.push(firstCol);
+        }
+      }
+      if (!pool.length) {
+        for (const t of state.tables) {
+          for (const g of t.guests) {
+            const c = g.trim();
+            if (c) pool.push(c);
+          }
+        }
+      }
+      // Deduplicate case-insensitively while preserving order
+      const seen = new Set<string>();
+      const unique: string[] = [];
+      for (const name of pool) {
+        const key = name.toLowerCase();
+        if (!seen.has(key)) { seen.add(key); unique.push(name); }
+      }
+      if (!unique.length) return;
+      // Cluster households by surname (last word) so couples/families stay at the same table
+      const surnameBuckets = new Map<string, string[]>();
+      for (const name of unique) {
+        const parts = name.replace(/&.*$/, '').trim().split(/\s+/);
+        const surname = (parts[parts.length - 1] || name).toLowerCase();
+        const arr = surnameBuckets.get(surname) || [];
+        arr.push(name);
+        surnameBuckets.set(surname, arr);
+      }
+      const clusters = Array.from(surnameBuckets.values()).sort((a, b) => b.length - a.length);
+      const tableCount = Math.max(1, Math.ceil(unique.length / cap));
+      const newTables: { id: string; name: string; guests: string[] }[] = Array.from({ length: tableCount }, (_, i) => ({
+        id: `t_auto_${Date.now()}_${i}`,
+        name: `Table ${i + 1}`,
+        guests: [],
+      }));
+      for (const cluster of clusters) {
+        // Pick table with enough room (or least crowded if cluster > cap)
+        let target = newTables.find((t) => t.guests.length + cluster.length <= cap);
+        if (!target) {
+          target = newTables.slice().sort((a, b) => a.guests.length - b.guests.length)[0];
+        }
+        for (const person of cluster) {
+          if (target.guests.length >= cap) {
+            const nextAvail = newTables.slice().sort((a, b) => a.guests.length - b.guests.length)[0];
+            if (nextAvail.guests.length < cap) target = nextAvail;
+          }
+          target.guests.push(person);
+        }
+      }
+      state.tables = newTables.filter((t) => t.guests.length > 0);
+      renderTablesEditor();
+      saveAndRender();
+      const toast = document.getElementById('share-toast');
+      const msg = document.getElementById('share-toast-msg');
+      if (toast && msg) {
+        msg.innerHTML = `<strong>⚡ Auto-Seated ${unique.length} Guests Across ${state.tables.length} Balanced Tables</strong> (max ${cap}/table, households kept together). Use <strong>↶ Undo</strong> anytime to revert.`;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+      }
+    });
+
+    document.querySelectorAll('.theme-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.templateSlug = btn.getAttribute('data-theme') || 'botanical-eucalyptus';
+        saveAndRender();
+      });
+    });
+
+    document.getElementById('btn-add-table')!.addEventListener('click', () => {
+      state.tables.push({ id: `t_${Date.now()}`, name: `Table ${state.tables.length + 1}`, guests: ['Guest Name 1', 'Guest Name 2'] });
+      renderTablesEditor();
+      saveAndRender();
+    });
+
+    document.getElementById('btn-apply-csv')!.addEventListener('click', () => {
+      const raw = (document.getElementById('csv-input') as HTMLTextAreaElement).value;
+      const parsed = parseCsvGuestList(raw);
+      if (parsed.length > 0) {
+        state.tables = parsed;
+        renderTablesEditor();
+        saveAndRender();
+      }
+    });
+
+    // PDF downloads + Share Proof + Resend Email Backup + Funnel Telemetry
+    function buildShareLinks() {
+      const encoded = encodeChartState(state);
+      return {
+        editUrl: `${window.location.origin}/editor/#c=${encoded}`,
+        shareUrl: `${window.location.origin}/share/#c=${encoded}`,
+      };
+    }
+
+    document.getElementById('btn-share-proof')?.addEventListener('click', async () => {
+      const { shareUrl } = buildShareLinks();
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      trackEvent('share_link_created', state.templateSlug);
+      const toast = document.getElementById('share-toast');
+      const msg = document.getElementById('share-toast-msg');
+      if (toast && msg) {
+        msg.innerHTML = `<strong>✓ Read-only Proof &amp; Cross-Device Link Copied!</strong> Paste into iMessage, WhatsApp, or email so your fiancé, family, or planner can search names and double-check spellings.`;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+      }
+    });
+    document.getElementById('btn-close-share-toast')?.addEventListener('click', () => {
+      document.getElementById('share-toast')?.classList.add('hidden');
+    });
+
+    document.getElementById('btn-free-pdf')!.addEventListener('click', () => {
+      trackEvent('preview_download', state.templateSlug);
+      exportPosterPdf(state, false);
+      if (!isUnlocked) {
+        document.getElementById('post-draft-card')?.classList.remove('hidden');
+        try {
+          if (!sessionStorage.getItem('ews_modal_auto')) {
+            sessionStorage.setItem('ews_modal_auto', '1');
+            setTimeout(() => { if (!isUnlocked) openUnlockModal(); }, 2200);
+          }
+        } catch {}
+      }
+    });
+    document.getElementById('btn-close-post-draft')?.addEventListener('click', () => {
+      document.getElementById('post-draft-card')?.classList.add('hidden');
+    });
+    document.getElementById('btn-post-draft-upgrade')?.addEventListener('click', () => {
+      openUnlockModal();
+    });
+    document.getElementById('btn-send-backup-email')?.addEventListener('click', async () => {
+      const inp = document.getElementById('backup-email-input') as HTMLInputElement;
+      const msg = document.getElementById('backup-email-msg')!;
+      const btn = document.getElementById('btn-send-backup-email') as HTMLButtonElement;
+      const email = inp.value.trim();
+      if (!email || !email.includes('@')) {
+        msg.textContent = 'Please enter a valid email address.';
+        msg.className = 'mt-2 text-xs font-medium text-amber-700';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        const { editUrl, shareUrl } = buildShareLinks();
+        const guestCount = state.tables.reduce((acc, t) => acc + t.guests.filter((g) => g.trim()).length, 0);
+        const res = await fetch('/api/email-backup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            coupleNames: state.coupleNames,
+            guestCount,
+            tableCount: state.tables.length,
+            templateSlug: state.templateSlug,
+            size: state.size,
+            editUrl,
+            shareUrl,
+          }),
+        });
+        const d = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (res.ok && d.ok) {
+          msg.textContent = `✓ Backup link & print checklist sent to ${email}! Check your inbox (or Promotions/Spam).`;
+          msg.className = 'mt-2 text-xs font-medium text-emerald-800';
+          inp.value = '';
+        } else {
+          msg.textContent = d.error || 'Could not send email right now. Please try again in a minute.';
+          msg.className = 'mt-2 text-xs font-medium text-amber-700';
+        }
+      } catch {
+        msg.textContent = 'Network error. Please try again.';
+        msg.className = 'mt-2 text-xs font-medium text-amber-700';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📧 Email Backup Link';
+      }
+    });
+    document.getElementById('btn-pro-poster')!.addEventListener('click', () => {
+      trackEvent('print_download', `${state.templateSlug}:poster`);
+      exportPosterPdf(state, true);
+    });
+    document.getElementById('btn-pro-tables')!.addEventListener('click', () => {
+      trackEvent('print_download', `${state.templateSlug}:tables`);
+      exportTableNumberCardsPdf(state);
+    });
+    document.getElementById('btn-pro-escorts')!.addEventListener('click', () => {
+      trackEvent('print_download', `${state.templateSlug}:escorts`);
+      exportEscortCardsPdf(state);
+    });
+
+    function openUnlockModal() {
+      if (isUnlocked) {
+        proBar.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      trackEvent('upgrade_modal_shown', state.templateSlug);
+      unlockModal.classList.remove('hidden');
+    }
+
+    // Unlock modal + checkout config
+    document.getElementById('btn-unlock-pro')!.addEventListener('click', openUnlockModal);
+    document.getElementById('btn-finish-unlock')?.addEventListener('click', openUnlockModal);
+    checkoutLink.addEventListener('click', () => trackEvent('checkout_click', `${state.templateSlug}:creem`));
+    backupCheckoutLink?.addEventListener('click', () => trackEvent('checkout_click', `${state.templateSlug}:payhip`));
+    document.getElementById('btn-close-modal')!.addEventListener('click', () => {
+      unlockModal.classList.add('hidden');
+      trackEvent('upgrade_modal_closed', state.templateSlug);
+    });
+
+    fetch('/api/config')
+      .then((r) => r.json())
+      .then((d) => {
+        const url = d?.checkoutUrl || d?.checkout_url;
+        const backupUrl = d?.backupCheckoutUrl || d?.backup_checkout_url;
+        if (url) {
+          checkoutLink.href = url;
+        } else {
+          checkoutLink.href = '/about/';
+          checkoutLink.textContent = 'Checkout Setup Pending — Check Back Soon';
+        }
+        if (backupUrl && backupCheckoutLink) {
+          backupCheckoutLink.href = backupUrl;
+          backupCheckoutLink.classList.remove('hidden');
+        }
+      })
+      .catch(() => {});
+
+    document.getElementById('btn-verify-code')!.addEventListener('click', async () => {
+      const val = unlockInput.value.trim();
+      if (!val) return;
+      unlockMsg.textContent = 'Verifying...';
+      try {
+        const res = await fetch('/api/unlock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: val }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          isUnlocked = true;
+          localStorage.setItem(UNLOCK_KEY, '1');
+          proBar.classList.remove('hidden');
+          unlockModal.classList.add('hidden');
+        } else {
+          unlockMsg.textContent = data.error || 'Code not found. Check your receipt email.';
+        }
+      } catch {
+        unlockMsg.textContent = 'Network error. Please try again.';
+      }
+    });
+
+    // Font Scale slider & Reset Demo
+    const fontScaleInput = document.getElementById('font-scale') as HTMLInputElement;
+    const fontScaleLabel = document.getElementById('font-scale-label')!;
+    const initPct = Math.round((Number(state.fontScale) || 1) * 100);
+    fontScaleInput.value = String(initPct);
+    fontScaleLabel.textContent = `${initPct}%`;
+    fontScaleInput.addEventListener('input', () => {
+      const pct = Number(fontScaleInput.value) || 100;
+      state.fontScale = pct / 100;
+      fontScaleLabel.textContent = `${pct}%`;
+      saveAndRender();
+    });
+
+    document.getElementById('btn-reset-demo')?.addEventListener('click', () => {
+      state = getDefaultChartData(state.templateSlug);
+      sizeSelect.value = state.size;
+      inpHeadline.value = state.headline;
+      inpCouple.value = state.coupleNames;
+      inpDate.value = state.weddingDate;
+      inpFooter.value = state.footerNote;
+      fontScaleInput.value = '100';
+      fontScaleLabel.textContent = '100%';
+      tableCardIdx = 0;
+      renderTablesEditor();
+      saveAndRender();
+    });
+
+    // 5x7 Table Card Pager
+    document.getElementById('btn-prev-table-card')?.addEventListener('click', () => {
+      const n = Math.max(1, state.tables.filter((t) => t.name.trim()).length);
+      tableCardIdx = (tableCardIdx - 1 + n) % n;
+      saveAndRender();
+    });
+    document.getElementById('btn-next-table-card')?.addEventListener('click', () => {
+      const n = Math.max(1, state.tables.filter((t) => t.name.trim()).length);
+      tableCardIdx = (tableCardIdx + 1) % n;
+      saveAndRender();
+    });
+
+    // Live Guest Search
+    const guestSearch = document.getElementById('guest-search') as HTMLInputElement;
+    const guestSearchRes = document.getElementById('guest-search-result')!;
+    guestSearch?.addEventListener('input', () => {
+      const q = guestSearch.value.trim().toLowerCase();
+      const cards = tablesListEl.children;
+      if (!q) {
+        guestSearchRes.textContent = '';
+        Array.from(cards).forEach((el) => (el as HTMLElement).classList.remove('hidden', 'ring-2', 'ring-[#2F4538]'));
+        return;
+      }
+      const matchedTables: string[] = [];
+      state.tables.forEach((tbl, idx) => {
+        const hit = tbl.name.toLowerCase().includes(q) || tbl.guests.some((g) => g.toLowerCase().includes(q));
+        const card = cards[idx] as HTMLElement | undefined;
+        if (card) {
+          card.classList.toggle('hidden', !hit);
+          card.classList.toggle('ring-2', hit);
+          card.classList.toggle('ring-[#2F4538]', hit);
+        }
+        if (hit) matchedTables.push(tbl.name);
+      });
+      guestSearchRes.textContent = matchedTables.length ? `Found in: ${matchedTables.slice(0, 3).join(', ')}` : 'No match';
+    });
+
+    // CSV File Upload & Drag-and-Drop
+    function importCsvText(text: string) {
+      const parsed = parseCsvGuestList(text);
+      if (parsed.length > 0) {
+        state.tables = parsed;
+        renderTablesEditor();
+        saveAndRender();
+      }
+    }
+    const csvFileInput = document.getElementById('csv-file-input') as HTMLInputElement;
+    csvFileInput?.addEventListener('change', () => {
+      const file = csvFileInput.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        (document.getElementById('csv-input') as HTMLTextAreaElement).value = text;
+        importCsvText(text);
+      };
+      reader.readAsText(file);
+    });
+    const csvDrop = document.getElementById('csv-dropzone');
+    csvDrop?.addEventListener('dragover', (e) => { e.preventDefault(); csvDrop.classList.add('ring-2', 'ring-[#2F4538]'); });
+    csvDrop?.addEventListener('dragleave', () => csvDrop.classList.remove('ring-2', 'ring-[#2F4538]'));
+    csvDrop?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      csvDrop.classList.remove('ring-2', 'ring-[#2F4538]');
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        (document.getElementById('csv-input') as HTMLTextAreaElement).value = text;
+        importCsvText(text);
+      };
+      reader.readAsText(file);
+    });
+
+    // Fullscreen Zoom Proofing Lightbox
+    const zoomModal = document.getElementById('zoom-modal')!;
+    const zoomImg = document.getElementById('zoom-proof-img') as HTMLImageElement;
+    function openZoomProof() {
+      zoomImg.src = canvas.toDataURL('image/png');
+      zoomModal.classList.remove('hidden');
+    }
+    document.getElementById('btn-zoom-proof')?.addEventListener('click', openZoomProof);
+    canvas.addEventListener('click', openZoomProof);
+    document.getElementById('btn-close-zoom')?.addEventListener('click', () => zoomModal.classList.add('hidden'));
+    zoomModal.addEventListener('click', (e) => { if (e.target === zoomModal) zoomModal.classList.add('hidden'); });
+
+    renderTablesEditor();
+    saveAndRender();
+
+    // Auto-open unlock modal with guided message when returning from checkout (?paid=1)
+    if (params.get('paid') === '1' && !isUnlocked) {
+      document.getElementById('paid-return-banner')?.classList.remove('hidden');
+      unlockModal.classList.remove('hidden');
+      setTimeout(() => unlockInput.focus(), 120);
+    }
+
+    // Privacy-safe 1-click #unlock=CODE auto-activation (strips hash immediately)
+    const hashUnlock = window.location.hash.match(/(?:^#|&)unlock=([^&]+)/i);
+    if (hashUnlock) {
+      const code = decodeURIComponent(hashUnlock[1]).trim();
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      if (code && !isUnlocked) {
+        fetch('/api/unlock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code }),
+        })
+          .then((r) => r.json())
+          .then((data: any) => {
+            if (data?.ok) {
+              isUnlocked = true;
+              localStorage.setItem(UNLOCK_KEY, '1');
+              proBar.classList.remove('hidden');
+              saveAndRender();
+              const toast = document.getElementById('share-toast');
+              const msg = document.getElementById('share-toast-msg');
+              if (toast && msg) {
+                msg.innerHTML = `<strong>✓ 300 DPI Print Pack Activated!</strong> Code <code>${code.replace(/[<>&]/g, '')}</code> is active on this device. If your guest list is on another computer, enter your email or this code there anytime.`;
+                toast.classList.remove('hidden');
+                toast.classList.add('flex');
+              }
+            }
+          })
+          .catch(() => {});
+      }
+    }
+
+    // In-App Browser (Pinterest / FB / IG / TikTok WebView) guard
+    if (/Pinterest|FBAN|FBAV|Instagram|MicroMessenger|Line\/|TikTok|BytedanceWebview/i.test(navigator.userAgent)) {
+      const b = document.getElementById('in-app-browser-banner');
+      if (b) { b.classList.remove('hidden'); b.classList.add('flex'); }
+    }
+    document.getElementById('btn-dismiss-inapp')?.addEventListener('click', () => {
+      document.getElementById('in-app-browser-banner')?.classList.add('hidden');
+    });
+
+    // Self-service Resend Unlock Code
+    document.getElementById('btn-toggle-resend')?.addEventListener('click', () => {
+      document.getElementById('resend-code-box')?.classList.toggle('hidden');
+    });
+    document.getElementById('btn-resend-submit')?.addEventListener('click', async () => {
+      const emailEl = document.getElementById('resend-email-input') as HTMLInputElement;
+      const msgEl = document.getElementById('resend-code-msg')!;
+      const btn = document.getElementById('btn-resend-submit') as HTMLButtonElement;
+      const email = emailEl.value.trim();
+      if (!email || !email.includes('@')) {
+        msgEl.textContent = 'Please enter a valid email address.';
+        msgEl.className = 'mt-1.5 text-[11px] text-amber-700';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        const res = await fetch('/api/unlock/resend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const data = (await res.json()) as { ok?: boolean; message?: string; error?: string };
+        msgEl.textContent = data.message || data.error || 'Done.';
+        msgEl.className = res.ok ? 'mt-1.5 text-[11px] text-emerald-700' : 'mt-1.5 text-[11px] text-amber-700';
+      } catch {
+        msgEl.textContent = 'Network error. Please try again.';
+        msgEl.className = 'mt-1.5 text-[11px] text-amber-700';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Resend';
+      }
+    });
+  </script>
+</BaseLayout>

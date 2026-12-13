@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout title="About EasyWeddingSeating" description="Learn about EasyWeddingSeating — our fast, private, browser-based wedding seating chart and printable poster PDF studio.">
+  <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <div class="rounded-2xl border border-stone-200 bg-white p-8 space-y-4">
+      <h1 class="font-serif text-3xl font-bold text-stone-900">About {SITE.name}</h1>
+      <p class="text-sm leading-relaxed text-stone-600">
+        {SITE.name} is an independent digital stationery tool built to help couples and wedding planners create print-ready wedding seating charts, table number cards, and escort cards in minutes—without fighting complex desktop software or paying recurring subscriptions.
+      </p>
+      <p class="text-sm leading-relaxed text-stone-600">
+        Everything renders directly inside your browser using HTML5 Canvas and client-side PDF generation. Your guest list never leaves your device.
+      </p>
+      <p class="text-sm leading-relaxed text-stone-600">
+        Questions or order support? Email us anytime at <a href={`mailto:${SITE.email}`} class="font-semibold text-[#2F4538] underline">{SITE.email}</a>.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,207 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { GUIDES, type SeatingGuide } from '../../data/guides';
+
+export function getStaticPaths() {
+  return GUIDES.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: SeatingGuide;
+}
+
+const { guide } = Astro.props;
+const related = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 4);
+const canonicalUrl = `${SITE.url}/guides/${guide.slug}/`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+        { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE.url}/guides/` },
+        { '@type': 'ListItem', position: 3, name: guide.title, item: canonicalUrl },
+      ],
+    },
+    {
+      '@type': 'Article',
+      headline: guide.title,
+      description: guide.seoDescription,
+      mainEntityOfPage: canonicalUrl,
+      publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    },
+    ...(guide.faqs.length
+      ? [
+          {
+            '@type': 'FAQPage',
+            mainEntity: guide.faqs.map((f) => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: { '@type': 'Answer', text: f.a },
+            })),
+          },
+        ]
+      : []),
+  ],
+};
+---
+
+<BaseLayout title={guide.seoTitle} description={guide.seoDescription} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-8">
+    <nav class="text-xs text-stone-500 flex items-center gap-1.5">
+      <a href="/" class="hover:text-stone-900">Home</a>
+      <span>/</span>
+      <a href="/guides/" class="hover:text-stone-900">Guides</a>
+      <span>/</span>
+      <span class="text-stone-900 font-medium truncate">{guide.category}</span>
+    </nav>
+
+    <header class="rounded-2xl border border-stone-200 bg-white p-6 sm:p-10 space-y-4">
+      <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-700">{guide.category} · {guide.readTime}</span>
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 leading-tight">{guide.title}</h1>
+      <p class="text-base text-stone-600 leading-relaxed">{guide.intro}</p>
+      <div class="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-xs sm:text-sm">
+        <span class="text-emerald-950">
+          <strong>Skip manual text boxes:</strong> Paste your CSV guest list &amp; preview all 12 wedding themes free in your browser.
+        </span>
+        <a
+          href={guide.ctaHref || '/editor/'}
+          class="rounded-full bg-[#2F4538] px-4 py-2 text-xs font-semibold text-white hover:bg-[#23352B] whitespace-nowrap transition-colors"
+        >
+          Build Your 300 DPI Foam-Board Seating Chart PDF Free →
+        </a>
+      </div>
+    </header>
+
+    <div class="rounded-2xl border border-stone-200 bg-white p-6 sm:p-10 space-y-8">
+      {guide.sections.map((sec) => (
+        <section class="space-y-3">
+          <h2 class="font-serif text-xl font-bold text-stone-900">{sec.heading}</h2>
+          {sec.paragraphs.map((p) => <p class="text-sm sm:text-base text-stone-700 leading-relaxed">{p}</p>)}
+          {sec.bullets && (
+            <ul class="list-disc pl-5 space-y-2 text-sm text-stone-700">
+              {sec.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+          )}
+        </section>
+      ))}
+
+      {guide.comparisonTable ? (
+        <section class="overflow-x-auto rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+          {guide.comparisonTable.caption && <h2 class="font-serif text-lg font-bold text-stone-900 mb-3">{guide.comparisonTable.caption}</h2>}
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-stone-200">
+                {guide.comparisonTable.headers.map((h) => <th class="px-3 py-2 font-bold text-stone-700">{h}</th>)}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200/70">
+              {guide.comparisonTable.rows.map((row) => (
+                <tr>{row.map((cell) => <td class="px-3 py-2 text-stone-700">{cell}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ) : (
+        <section class="overflow-x-auto rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+          <h2 class="font-serif text-lg font-bold text-stone-900 mb-2">2026 Quick Seating Chart Size &amp; Print Specs</h2>
+          <p class="text-xs text-stone-600 mb-3">Standard 300 DPI specifications for US and international copy centers (Staples, FedEx Office, Office Depot, and local print shops).</p>
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-stone-200 text-stone-700">
+                <th class="px-3 py-2 font-bold">Guest Count</th>
+                <th class="px-3 py-2 font-bold">Recommended Size</th>
+                <th class="px-3 py-2 font-bold">Layout Mode</th>
+                <th class="px-3 py-2 font-bold">Board Stock</th>
+                <th class="px-3 py-2 font-bold">Typical Cost</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200/70 text-stone-700">
+              <tr><td class="px-3 py-2">40–95 guests</td><td class="px-3 py-2 font-semibold">18×24 in / A2</td><td class="px-3 py-2">By Table (8–10/table)</td><td class="px-3 py-2">3/16 in matte foam</td><td class="px-3 py-2">$28–$42</td></tr>
+              <tr><td class="px-3 py-2">100–160 guests</td><td class="px-3 py-2 font-semibold">24×36 in / A1</td><td class="px-3 py-2">Table or A–Z (3 cols)</td><td class="px-3 py-2">3/16 in matte foam</td><td class="px-3 py-2">$44–$62</td></tr>
+              <tr><td class="px-3 py-2">165–250+ guests</td><td class="px-3 py-2 font-semibold">24×36 in (or Dual)</td><td class="px-3 py-2">A–Z Alphabetical (4 cols)</td><td class="px-3 py-2">Matte foam + easel</td><td class="px-3 py-2">$55–$110</td></tr>
+            </tbody>
+          </table>
+        </section>
+      )}
+
+      {guide.stepChecklist && guide.stepChecklist.length > 0 ? (
+        <section class="rounded-xl border border-stone-200 bg-stone-50 p-5">
+          <h2 class="font-serif text-lg font-bold text-stone-900">Quick Action Checklist</h2>
+          <ul class="mt-3 space-y-2 text-sm text-stone-700">
+            {guide.stepChecklist.map((step) => <li class="flex gap-2"><span class="text-[#2F4538] font-bold">✓</span><span>{step}</span></li>)}
+          </ul>
+        </section>
+      ) : (
+        <section class="rounded-xl border border-stone-200 bg-stone-50 p-5">
+          <h2 class="font-serif text-lg font-bold text-stone-900">Pre-Print Verification Checklist</h2>
+          <ul class="mt-3 space-y-2 text-sm text-stone-700">
+            <li class="flex gap-2"><span class="text-[#2F4538] font-bold">✓</span><span>Confirm every guest spelling, plus-one name, and duplicate-table check before locking the final PDF.</span></li>
+            <li class="flex gap-2"><span class="text-[#2F4538] font-bold">✓</span><span>Keep name typography at 11–14 pt minimum so older guests can read easily from 4–6 feet away.</span></li>
+            <li class="flex gap-2"><span class="text-[#2F4538] font-bold">✓</span><span>Print on matte finish (never high-gloss) and place the easel 6–8 feet inside the cocktail entry to prevent bottlenecks.</span></li>
+          </ul>
+        </section>
+      )}
+
+      {guide.copyableBox ? (
+        <section class="rounded-xl border border-stone-200 bg-stone-50 p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-600">{guide.copyableBox.label}</span>
+            <button type="button" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent);this.textContent='✓ Copied';" class="cursor-pointer rounded-md bg-stone-900 px-2.5 py-1 text-[11px] font-semibold text-white">Copy</button>
+          </div>
+          <pre class="whitespace-pre-wrap rounded-lg border border-stone-200 bg-white p-3 font-mono text-xs text-stone-800">{guide.copyableBox.content}</pre>
+        </section>
+      ) : (
+        <section class="rounded-xl border border-stone-200 bg-stone-50 p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-600">Print-Shop Counter Order Spec (Copy &amp; Paste)</span>
+            <button type="button" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent);this.textContent='✓ Copied';" class="cursor-pointer rounded-md bg-stone-900 px-2.5 py-1 text-[11px] font-semibold text-white">Copy</button>
+          </div>
+          <pre class="whitespace-pre-wrap rounded-lg border border-stone-200 bg-white p-3 font-mono text-xs text-stone-800">File: 300 DPI Print-Ready PDF (exact dimensions, 100% scale — do NOT fit-to-page)
+Substrate: 3/16" Matte Foam Board (non-glare finish)
+Trim: Full bleed / centered margins · Ready for standard wedding easel</pre>
+        </section>
+      )}
+
+      <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="font-serif text-lg font-bold text-emerald-950">Ready to Build Your 300 DPI Seating Chart?</p>
+          <p class="text-xs text-emerald-800">Paste your guest list, preview 12 themes free, and export 18×24", 24×36", A1 or A2 PDFs in 5 minutes.</p>
+        </div>
+        <a href={guide.ctaHref || '/editor/'} class="rounded-full bg-[#2F4538] px-6 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#23352B]">
+          {guide.ctaLabel || 'Open Free Editor →'}
+        </a>
+      </div>
+    </div>
+
+    {guide.faqs.length > 0 && (
+      <section class="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8">
+        <h2 class="font-serif text-xl font-bold text-stone-900">Frequently Asked Questions</h2>
+        <div class="mt-4 space-y-4">
+          {guide.faqs.map((f) => (
+            <div>
+              <h3 class="text-sm font-bold text-stone-900">{f.q}</h3>
+              <p class="mt-1 text-sm text-stone-600">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section>
+      <h2 class="font-serif text-lg font-bold text-stone-900">More Wedding Seating Guides</h2>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+        {related.map((r) => (
+          <a href={`/guides/${r.slug}/`} class="rounded-xl border border-stone-200 bg-white p-4 hover:border-[#2F4538]">
+            <p class="text-sm font-bold text-stone-900">{r.title}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

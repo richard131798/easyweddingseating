@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const faqs = [
+  {
+    q: 'Is this blank wedding seating chart PDF free with zero watermark?',
+    a: 'Yes. You can download a genuinely free, zero-watermark blank wedding seating chart worksheet PDF right here with no login or email required. Print it to sketch tables by hand, or use our browser editor to paste your Excel/CSV list and auto-typeset a 300 DPI poster.',
+  },
+  {
+    q: 'What poster size should I use for 100 vs 150+ wedding guests?',
+    a: 'For 50–100 guests, an 18×24" or A2 poster keeps names crisp and easy to scan from 3 feet away. For 120–250 guests, step up to 24×36" or A1 (and switch to A–Z Alphabetical layout so guests find their table in 3 seconds).',
+  },
+  {
+    q: 'Can I paste my guest list from Google Sheets or Excel instead of writing by hand?',
+    a: 'Yes. Open our online maker, paste two columns (Guest Name + Table Name) straight from Excel or Google Sheets, and our tool automatically balances columns, flags duplicate names, and generates a print-shop-ready 300 DPI PDF.',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+        { '@type': 'ListItem', position: 2, name: 'Free Blank Seating Chart PDF', item: `${SITE.url}/free-blank-pdf/` },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Free Blank Wedding Seating Chart PDF Template (No Watermark) | EasyWeddingSeating"
+  description="Download a genuinely free, watermark-free blank wedding seating chart PDF worksheet (8, 12, or 16 tables) — or paste your Excel/CSV list to generate a 300 DPI poster online."
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <nav class="text-xs text-stone-500 mb-5">
+      <a href="/" class="hover:text-stone-900">Home</a> / <span class="text-stone-900">Free Blank Seating Chart PDF</span>
+    </nav>
+    <span class="inline-block rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800">
+      100% Free · Zero Watermark · No Account Needed
+    </span>
+    <h1 class="mt-3 font-serif text-3xl font-bold text-stone-900 sm:text-4xl">
+      Free Blank Wedding Seating Chart PDF Template
+    </h1>
+    <p class="mt-3 text-sm leading-relaxed text-stone-600">
+      Want a clean printable worksheet to map out family and friend tables with a pencil—or a blank poster grid? Download our watermark-free blank seating chart PDF below, or skip hand-lettering and paste your Google Sheets/Excel guest list straight into our 300 DPI poster maker.
+    </p>
+
+    <div class="mt-8 grid gap-6 md:grid-cols-2">
+      <div class="rounded-2xl border border-stone-200 bg-white p-6 flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Option 1 · Free Blank Worksheet PDF</span>
+          <h2 class="mt-1.5 font-serif text-2xl font-bold text-stone-900">Download Blank Grid PDF (No Watermark)</h2>
+          <p class="mt-2 text-xs leading-relaxed text-stone-600">
+            Clean US Letter planning grid with numbered table boxes (8–10 lines per table) and a header block for couple names and wedding date.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button type="button" id="btn-blank-8" class="flex-1 cursor-pointer rounded-xl border border-[#2F4538] bg-white px-3 py-2.5 text-xs font-bold text-[#2F4538] hover:bg-stone-50">
+              ↓ 8-Table Blank PDF
+            </button>
+            <button type="button" id="btn-blank-12" class="flex-1 cursor-pointer rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-xs font-bold text-stone-800 hover:bg-stone-50">
+              ↓ 12-Table Blank PDF
+            </button>
+          </div>
+          <p id="blank-status" class="mt-2 text-xs font-semibold text-emerald-800"></p>
+        </div>
+        <p class="mt-4 text-[11px] text-stone-500">Ideal for brainstorming table groupings at the kitchen table.</p>
+      </div>
+
+      <div class="rounded-2xl border-2 border-[#2F4538] bg-emerald-50/40 p-6 flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#2F4538]">Option 2 · Print-Shop Ready in 5 Mins</span>
+          <h2 class="mt-1.5 font-serif text-2xl font-bold text-stone-900">Auto-Build a 300 DPI Poster from Excel/CSV</h2>
+          <ul class="mt-3 space-y-1.5 text-xs text-stone-700">
+            <li>✓ Paste guests from Excel / Google Sheets in 1 click</li>
+            <li>✓ Switch between Table Grid and Alphabetical A–Z instantly</li>
+            <li>✓ Automatic duplicate-name &amp; overloaded-table checker</li>
+            <li>✓ 18×24", 24×36", A1 &amp; A2 Poster PDF + 5×7 Table Cards + Escort Cards</li>
+          </ul>
+        </div>
+        <a href="/editor/" class="mt-5 block w-full rounded-xl bg-[#2F4538] px-5 py-3 text-center text-sm font-semibold text-white hover:bg-[#23352B]">
+          Open Wedding Seating Chart Maker →
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-10 rounded-2xl border border-stone-200 bg-white p-6 space-y-4 text-sm text-stone-700">
+      <h2 class="font-serif text-2xl font-bold text-stone-900">When to Use a Blank Worksheet vs. an Online Poster Maker</h2>
+      <p class="leading-relaxed">
+        Start with a blank 8- or 12-table worksheet while RSVPs are still trickling in so you can group relatives, college friends, and coworkers visually. Once your final headcount locks 7–10 days before the wedding, paste your spreadsheet into EasyWeddingSeating so your reception sign prints razor-sharp at FedEx Office, Staples, or Walgreens with zero alignment headaches.
+      </p>
+      <div class="flex flex-wrap gap-2 pt-1 text-xs font-semibold">
+        <a href="/guides/how-to-print-wedding-seating-chart-staples-fedex/" class="rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-stone-800 hover:border-[#2F4538]">FedEx / Staples Foam Board Cost Guide →</a>
+        <a href="/styles/100-guest-wedding-seating-chart/" class="rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-stone-800 hover:border-[#2F4538]">100-Guest Seating Chart Preset →</a>
+        <a href="/styles/alphabetical-wedding-seating-chart/" class="rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-stone-800 hover:border-[#2F4538]">Alphabetical A–Z Layout →</a>
+      </div>
+    </div>
+
+    <div class="mt-8 rounded-2xl border border-stone-200 bg-white p-6">
+      <h2 class="font-serif text-2xl font-bold text-stone-900">Frequently Asked Questions</h2>
+      <div class="mt-4 space-y-4 text-sm">
+        {faqs.map((f) => (
+          <div>
+            <h3 class="font-semibold text-stone-900">{f.q}</h3>
+            <p class="mt-1 leading-relaxed text-stone-600">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { jsPDF } from 'jspdf';
+
+    function generateBlankSeatingPdf(tableCount: number) {
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'in', format: 'letter' });
+      doc.setFont('times', 'bold');
+      doc.setFontSize(20);
+      doc.setTextColor(35, 45, 38);
+      doc.text('WEDDING SEATING CHART WORKSHEET', 4.25, 0.72, { align: 'center' });
+      doc.setFont('times', 'italic');
+      doc.setFontSize(11);
+      doc.setTextColor(110, 110, 110);
+      doc.text('Couple: _______________________________    Date: ___________________', 4.25, 1.05, { align: 'center' });
+
+      const cols = tableCount === 8 ? 2 : 3;
+      const rows = Math.ceil(tableCount / cols);
+      const marginX = 0.55;
+      const gapX = 0.25;
+      const gapY = 0.22;
+      const boxW = (8.5 - marginX * 2 - gapX * (cols - 1)) / cols;
+      const boxH = (10.5 - 1.35 - gapY * (rows - 1)) / rows;
+
+      for (let i = 0; i < tableCount; i++) {
+        const c = i % cols;
+        const r = Math.floor(i / cols);
+        const x = marginX + c * (boxW + gapX);
+        const y = 1.35 + r * (boxH + gapY);
+
+        doc.setDrawColor(195, 195, 190);
+        doc.setLineWidth(0.012);
+        doc.roundedRect(x, y, boxW, boxH, 0.08, 0.08);
+
+        doc.setFont('times', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(47, 69, 56);
+        doc.text(`TABLE ${i + 1}`, x + boxW / 2, y + 0.26, { align: 'center' });
+
+        const lineCount = tableCount === 8 ? 8 : 7;
+        const step = (boxH - 0.45) / lineCount;
+        doc.setDrawColor(225, 225, 220);
+        doc.setLineWidth(0.006);
+        for (let l = 1; l <= lineCount; l++) {
+          const ly = y + 0.34 + l * step;
+          if (ly < y + boxH - 0.1) doc.line(x + 0.16, ly, x + boxW - 0.16, ly);
+        }
+      }
+
+      doc.save(`blank-wedding-seating-chart-${tableCount}-tables.pdf`);
+      const st = document.getElementById('blank-status');
+      if (st) st.textContent = `✓ Downloaded ${tableCount}-table blank PDF (zero watermark). Ready for a real 300 DPI poster? Try Option 2 →`;
+    }
+
+    document.getElementById('btn-blank-8')?.addEventListener('click', () => generateBlankSeatingPdf(8));
+    document.getElementById('btn-blank-12')?.addEventListener('click', () => generateBlankSeatingPdf(12));
+  </script>
+</BaseLayout>

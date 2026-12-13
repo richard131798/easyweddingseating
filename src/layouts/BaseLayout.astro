@@ -1,0 +1,304 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+import { LOCALES, NON_EN_LOCALES, type LocaleCode } from '../lib/i18n';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  lang?: LocaleCode;
+  canonicalPath?: string;
+  hreflangBase?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  ogImage = `${SITE.url}/pins/pin-botanical-eucalyptus.png`,
+  lang = 'en',
+  canonicalPath,
+  hreflangBase,
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+const L = LOCALES[lang] || LOCALES.en;
+const rawPath = canonicalPath ?? Astro.url.pathname;
+const normalizedPath = rawPath === '/' ? '/' : rawPath.endsWith('/') ? rawPath : `${rawPath}/`;
+const canonicalUrl = `${SITE.url}${normalizedPath}`;
+const fullTitle = title.includes(SITE.name) || title.length > 42 ? title : `${title} | ${SITE.name}`;
+
+const normBase = hreflangBase
+  ? hreflangBase === '/'
+    ? '/'
+    : hreflangBase.endsWith('/')
+      ? hreflangBase
+      : `${hreflangBase}/`
+  : null;
+---
+
+<!doctype html>
+<html lang={L.htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    {normBase && (
+      <>
+        <link rel="alternate" hreflang="en" href={`${SITE.url}${normBase}`} />
+        {NON_EN_LOCALES.map((code) => (
+          <link rel="alternate" hreflang={code} href={`${SITE.url}/${code}${normBase === '/' ? '/' : normBase}`} />
+        ))}
+        <link rel="alternate" hreflang="x-default" href={`${SITE.url}${normBase}`} />
+      </>
+    )}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage.startsWith('http') ? ogImage : `${SITE.url}${ogImage}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage.startsWith('http') ? ogImage : `${SITE.url}${ogImage}`} />
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+    )}
+  
+    <script is:inline>
+      (function () {
+        try {
+          var REF_MAP = {
+            d: 'blog:devto', h: 'blog:hashnode', w: 'blog:wordpress', m: 'blog:medium', r: 'blog:telegraph', c: 'blog:github_gist',
+            p: 'social:pinterest', f: 'social:facebook', t: 'social:tumblr', s: 'social:mastodon', g: 'social:gumroad', l: 'social:linkedin', u: 'social:bluesky', x: 'social:x',
+            y: 'video:youtube', k: 'video:tiktok', i: 'video:instagram', v: 'video:pinterest', b: 'backlink:dir',
+            'chatgpt.com': 'seo:chatgpt', chatgpt: 'seo:chatgpt', 'perplexity.ai': 'seo:perplexity', perplexity: 'seo:perplexity',
+            'claude.ai': 'seo:claude', claude: 'seo:claude', 'gemini.google.com': 'seo:gemini', gemini: 'seo:gemini',
+            'copilot.microsoft.com': 'seo:copilot', copilot: 'seo:copilot',
+            devto: 'blog:devto', hn: 'blog:hashnode', hashnode: 'blog:hashnode', wp: 'blog:wordpress', wordpress: 'blog:wordpress', md: 'blog:medium', medium: 'blog:medium', ss: 'blog:substack', substack: 'blog:substack', blog: 'blog:other',
+            pin: 'social:pinterest', fb: 'social:facebook', facebook: 'social:facebook', pinterest: 'social:pinterest', tb: 'social:tumblr', tumblr: 'social:tumblr', mstd: 'social:mastodon', mastodon: 'social:mastodon', tg: 'social:gumroad', telegram: 'social:telegram', gm: 'social:gumroad', gumroad: 'social:gumroad', li: 'social:linkedin', linkedin: 'social:linkedin', bsky: 'social:bluesky', bluesky: 'social:bluesky', xcom: 'social:x', twitter: 'social:x', social: 'social:other',
+            yt: 'video:youtube', youtube: 'video:youtube', tt: 'video:tiktok', tiktok: 'video:tiktok', ig: 'video:instagram', instagram: 'video:instagram', pinv: 'video:pinterest', video: 'video:other',
+            backlink: 'backlink:dir'
+          };
+          var u = new URL(location.href);
+          var rawRefParam = (u.searchParams.get('r') || u.searchParams.get('ref') || u.searchParams.get('utm_source') || '').toLowerCase().trim();
+          var extRef = '';
+          if (document.referrer) {
+            try {
+              var ru = new URL(document.referrer);
+              var rHost = ru.hostname.toLowerCase().replace(/^www\./, '');
+              var ownH = location.hostname.toLowerCase().replace(/^www\./, '');
+              if (rHost && rHost !== ownH && rHost !== 'localhost' && rHost !== '127.0.0.1') {
+                extRef = document.referrer.slice(0, 140);
+              }
+            } catch (e) {}
+          }
+          var attr = '';
+          if (rawRefParam) {
+            var mapped = REF_MAP[rawRefParam] || '';
+            var postTag = '';
+            if (!mapped) {
+              var m = rawRefParam.match(/^([a-z])(\d+)$/) || rawRefParam.match(/^([a-z0-9_.-]+?)(?:-([a-z0-9]+))?$/);
+              var baseKey = m ? m[1] : rawRefParam;
+              postTag = m && m[2] ? ('#' + m[2]) : '';
+              mapped = REF_MAP[baseKey] || ('social:' + baseKey.slice(0, 20));
+            }
+            attr = mapped + postTag + (extRef ? ('|' + extRef) : '');
+            (function(v){try{localStorage.setItem('mf_attr',v);localStorage.setItem('mf_attr_exp',String(Date.now()+14*86400000));}catch(e){}try{sessionStorage.setItem('mf_attr',v);}catch(e){}})(attr.slice(0, 195));
+            u.searchParams.delete('r');
+            u.searchParams.delete('ref');
+            u.searchParams.delete('utm_source');
+            u.searchParams.delete('utm_medium');
+            u.searchParams.delete('utm_campaign');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          } else {
+            attr = (function(){try{var exp=Number(localStorage.getItem('mf_attr_exp')||0);if(exp&&Date.now()<exp)return localStorage.getItem('mf_attr')||'';}catch(e){}try{return sessionStorage.getItem('mf_attr')||'';}catch(e){return '';}})();
+            if (!attr && extRef) {
+              try {
+                var rh = new URL(extRef).hostname.toLowerCase().replace(/^www\./, '');
+                if (/(google\.|bing\.com|duckduckgo\.com|yahoo\.com|yandex\.|baidu\.com|chatgpt\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|search\.brave\.com|ecosia\.org|kagi\.com)/.test(rh)) {
+                  attr = 'seo:' + rh + '|落地:' + location.pathname;
+                } else if (/(dev\.to|hashnode\.com|medium\.com|wordpress\.com|substack\.com)/.test(rh)) {
+                  attr = 'blog:' + rh + '|' + extRef;
+                } else if (/(youtube\.com|youtu\.be|tiktok\.com|instagram\.com)/.test(rh)) {
+                  attr = 'video:' + rh + '|' + extRef;
+                } else if (/(pinterest\.|tumblr\.com|mastodon|bsky\.app|t\.me|telegram|twitter\.com|x\.com|reddit\.com|quora\.com|facebook\.com|linkedin\.com|gumroad\.com)/.test(rh)) {
+                  attr = 'social:' + rh + '|' + extRef;
+                } else {
+                  attr = 'backlink:' + rh + '|' + extRef;
+                }
+                (function(v){try{localStorage.setItem('mf_attr',v);localStorage.setItem('mf_attr_exp',String(Date.now()+14*86400000));}catch(e){}try{sessionStorage.setItem('mf_attr',v);}catch(e){}})(attr.slice(0, 195));
+              } catch (e) {}
+            }
+          }
+          window.__mfAttr = attr;
+          var isAdm = false;
+          try { isAdm = localStorage.getItem('mf_is_admin') === '1'; } catch (e) {}
+          window.__mfIsAdmin = isAdm;
+          var sid = '';
+          try {
+            sid = sessionStorage.getItem('mf_sid') || '';
+            if (!sid) { sid = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('mf_sid', sid); }
+          } catch (e) {}
+          window.__mfSid = sid;
+          if (window.fetch) {
+            var origFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+              try {
+                var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+                if (urlStr.indexOf('/api/track') !== -1) {
+                  if (isAdm) {
+                    return Promise.resolve(new Response('{"ok":true,"skipped":"admin"}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                  }
+                  if (init && typeof init.body === 'string') {
+                    var obj = JSON.parse(init.body);
+                    var changed = false;
+                    if (!obj.referrer && attr) { obj.referrer = attr; changed = true; }
+                    if (!obj.sid && sid) { obj.sid = sid; changed = true; }
+                    if (changed) init = Object.assign({}, init, { body: JSON.stringify(obj) });
+                  }
+                } else if ((urlStr.indexOf('/api/unlock') !== -1 || urlStr.indexOf('/api/submit') !== -1) && init && typeof init.body === 'string') {
+                  var uObj = JSON.parse(init.body);
+                  var uChanged = false;
+                  if (!uObj.referrer && attr) { uObj.referrer = attr; uChanged = true; }
+                  if (!uObj.sid && sid) { uObj.sid = sid; uChanged = true; }
+                  if (uChanged) init = Object.assign({}, init, { body: JSON.stringify(uObj) });
+                }
+              } catch (e) {}
+              return origFetch(input, init);
+            };
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen bg-[#FAF8F4] text-stone-900 antialiased flex flex-col">
+    <header class="sticky top-0 z-40 border-b border-stone-200/80 bg-[#FAF8F4]/95 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+        <a href={L.prefix ? `${L.prefix}/` : '/'} class="flex items-center gap-2.5 group">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2F4538] text-xs font-serif font-bold text-[#FAF8F4] shadow-xs">
+            EW
+          </span>
+          <span class="font-serif text-base font-bold tracking-tight text-stone-900 group-hover:text-[#2F4538]">
+            EasyWeddingSeating
+          </span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-stone-600">
+          <a href="/templates/" class="hover:text-stone-950 transition-colors">{L.navTemplates}</a>
+          <a href="/styles/" class="hover:text-stone-950 transition-colors">{L.navStyles}</a>
+          <a href="/guides/" class="hover:text-stone-950 transition-colors">{L.navGuides}</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5">
+          <a
+            href="/editor/"
+            class="rounded-full bg-[#2F4538] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#23352B] transition-colors shadow-xs"
+          >
+            {L.navEditor}
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="mt-16 border-t border-stone-200 bg-white">
+      <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+          <div>
+            <p class="font-serif text-base font-bold text-stone-900">EasyWeddingSeating</p>
+            <p class="mt-2 text-xs leading-relaxed text-stone-500">
+              Free browser-based wedding seating chart maker. Paste your guest list, customize 12 print-ready themes, and export 300 DPI poster PDFs — 100% private on your device.
+            </p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Tools &amp; Templates</p>
+            <ul class="mt-3 space-y-2 text-xs text-stone-600">
+              <li><a href="/editor/" class="hover:text-stone-950">Seating Chart Editor</a></li>
+              <li><a href="/templates/" class="hover:text-stone-950">All 12 Wedding Themes</a></li>
+              <li><a href="/styles/18x24-wedding-seating-chart/" class="hover:text-stone-950">18×24" Seating Charts</a></li>
+              <li><a href="/styles/24x36-wedding-seating-chart/" class="hover:text-stone-950">24×36" Seating Charts</a></li>
+              <li><a href="/styles/alphabetical-wedding-seating-chart/" class="hover:text-stone-950">Alphabetical A–Z Maker</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Guides &amp; Languages</p>
+            <ul class="mt-3 space-y-2 text-xs text-stone-600">
+              <li><a href="/guides/" class="hover:text-stone-950">Printing &amp; Etiquette Guides</a></li>
+              <li><a href="/es/" class="hover:text-stone-950">Español (Seating Plan)</a></li>
+              <li><a href="/de/" class="hover:text-stone-950">Deutsch (Sitzplan)</a></li>
+              <li><a href="/fr/" class="hover:text-stone-950">Français (Plan de Table)</a></li>
+              <li><a href="/pt/" class="hover:text-stone-950">Português (Mapa de Mesas)</a></li>
+              <li><a href="/ja/" class="hover:text-stone-950">日本語 (結婚式 席次表)</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Company &amp; Legal</p>
+            <ul class="mt-3 space-y-2 text-xs text-stone-600">
+              <li><a href="/about/" class="hover:text-stone-950">About Us</a></li>
+              <li><a href="/terms/" class="hover:text-stone-950">Terms of Service</a></li>
+              <li><a href="/refund/" class="hover:text-stone-950">Refund Policy</a></li>
+              <li><a href="/privacy/" class="hover:text-stone-950">Privacy Policy</a></li>
+              <li><a href={`mailto:${SITE.email}`} class="hover:text-stone-950">{SITE.email}</a></li>
+            </ul>
+          </div>
+        </div>
+        <div id="l4-cross-promo" class="hidden mt-8 rounded-xl border border-stone-200 bg-stone-50 p-4 text-xs text-stone-600"></div>
+        <div class="mt-8 border-t border-stone-100 pt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-400">
+          <p>© {SITE.year} {SITE.name}. All rights reserved.</p>
+          <p>100% client-side PDF rendering · Zero guest list data stored on servers</p>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        if (location.pathname.startsWith('/admin')) return;
+        function sendDiag(type, template) {
+          try {
+            fetch('/api/track', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                type: type,
+                path: location.pathname,
+                template: template || '',
+                referrer: window.__mfAttr || '',
+              }),
+              keepalive: true,
+            }).catch(function () {});
+          } catch (e) {}
+        }
+        var is404 = /^page not found/i.test(document.title || '') || location.pathname === '/404' || location.pathname === '/404/';
+        sendDiag(is404 ? 'not_found' : 'pageview', '');
+        function reportErr(msg) {
+          try {
+            var s = String(msg || '').trim();
+            if (!s || /^script error\.?$/i.test(s) || /chrome-extension|moz-extension/i.test(s)) return;
+            var cnt = Number(sessionStorage.getItem('mf_err_cnt') || '0');
+            if (cnt >= 2) return;
+            sessionStorage.setItem('mf_err_cnt', String(cnt + 1));
+            sendDiag('js_error', s.slice(0, 110));
+          } catch (e) {}
+        }
+        window.addEventListener('error', function (ev) { reportErr(ev && (ev.message || (ev.error && ev.error.message))); });
+        window.addEventListener('unhandledrejection', function (ev) { var r = ev && ev.reason; reportErr(r && (r.message || String(r))); });
+      })();
+    </script>
+  </body>
+</html>

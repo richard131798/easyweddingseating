@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TEMPLATES, type SeatingTemplate } from '../../data/templates';
+import { STYLES } from '../../data/styles';
+import { SITE } from '../../config/site';
+
+export function getStaticPaths() {
+  return TEMPLATES.map((tpl) => ({
+    params: { slug: tpl.slug },
+    props: { tpl },
+  }));
+}
+
+interface Props {
+  tpl: SeatingTemplate;
+}
+
+const { tpl } = Astro.props;
+const others = TEMPLATES.filter((t) => t.slug !== tpl.slug).slice(0, 6);
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: `${tpl.name} Wedding Seating Chart Template`,
+    description: tpl.seoDescription,
+    image: `${SITE.url}/pins/pin-${tpl.slug}.png`,
+    sku: `ewsc-${tpl.slug}`,
+    brand: {
+      '@type': 'Brand',
+      name: SITE.name,
+    },
+    offers: {
+      '@type': 'Offer',
+      url: `${SITE.url}/templates/${tpl.slug}/`,
+      price: '14.90',
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'US',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        merchantReturnDays: 14,
+        returnMethod: 'https://schema.org/ReturnByMail',
+        returnFees: 'https://schema.org/FreeReturn',
+      },
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingRate: {
+          '@type': 'MonetaryAmount',
+          value: '0',
+          currency: 'USD',
+        },
+        shippingDestination: {
+          '@type': 'DefinedRegion',
+          addressCountry: 'US',
+        },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 0,
+            maxValue: 0,
+            unitCode: 'DAY',
+          },
+          transitTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 0,
+            maxValue: 0,
+            unitCode: 'DAY',
+          },
+        },
+      },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Templates', item: `${SITE.url}/templates/` },
+      { '@type': 'ListItem', position: 3, name: tpl.name, item: `${SITE.url}/templates/${tpl.slug}/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: `What poster size works best for the ${tpl.name} wedding seating chart?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `We recommend 18×24" (or A2) for 40–110 guests and 24×36" (or A1) for 110–250 guests. You can switch sizes inside the editor at any time with zero re-formatting.`,
+        },
+      },
+      {
+        '@type': 'Question',
+        name: `Can I share this ${tpl.name} seating chart with my wedding planner before printing?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `Yes — click "Share / Send to Phone" inside the editor to generate a private read-only proof link with instant guest name search so your fiancé, family, or planner can check spellings before print day.`,
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={tpl.seoTitle}
+  description={tpl.seoDescription}
+  ogImage={`/pins/pin-${tpl.slug}.png`}
+  hreflangBase={`/templates/${tpl.slug}/`}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <nav class="text-xs text-stone-500 flex items-center gap-1.5">
+      <a href="/" class="hover:text-stone-900">Home</a>
+      <span>/</span>
+      <a href="/templates/" class="hover:text-stone-900">Templates</a>
+      <span>/</span>
+      <span class="text-stone-900 font-medium">{tpl.name}</span>
+    </nav>
+
+    <div class="mt-6 grid gap-8 lg:grid-cols-12 items-start">
+      <div class="lg:col-span-5 rounded-2xl border border-stone-200 p-6" style={`background:${tpl.palette.bg};`}>
+        <div class="aspect-[3/4] rounded-xl border-2 p-6 flex flex-col items-center justify-between text-center shadow-sm" style={`border-color:${tpl.palette.accent}; background:${tpl.palette.bg}; color:${tpl.palette.primary};`}>
+          <span class="text-[11px] tracking-[0.2em] uppercase" style={`color:${tpl.palette.accent}`}>October 18, 2026 · Napa Valley</span>
+          <div>
+            <p class="font-serif text-2xl sm:text-3xl font-bold tracking-wide">FIND YOUR SEAT</p>
+            <p class="mt-1.5 text-xs tracking-[0.2em] uppercase" style={`color:${tpl.palette.muted}`}>CLARA &amp; BENJAMIN</p>
+            <div class="mx-auto my-4 h-px w-16" style={`background:${tpl.palette.accent}`}></div>
+            <div class="grid grid-cols-2 gap-x-8 gap-y-3 text-[11px]" style={`color:${tpl.palette.text}`}>
+              <div>
+                <p class="font-bold uppercase tracking-wider" style={`color:${tpl.palette.primary}`}>Table 1</p>
+                <p>Evelyn Carter</p>
+                <p>Daniel Carter</p>
+                <p>Margaret Hayes</p>
+                <p>Robert Hayes</p>
+              </div>
+              <div>
+                <p class="font-bold uppercase tracking-wider" style={`color:${tpl.palette.primary}`}>Table 2</p>
+                <p>Hannah Alvarez</p>
+                <p>Lucas Alvarez</p>
+                <p>Maya Patel</p>
+                <p>Rohan Patel</p>
+              </div>
+            </div>
+          </div>
+          <span class="text-[10px] uppercase tracking-widest" style={`color:${tpl.palette.muted}`}>{tpl.recommendedSize} · 300 DPI PRINT READY</span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 space-y-5">
+        <span class="inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-900">
+          {tpl.category} Collection · Recommended Size: {tpl.recommendedSize}
+        </span>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900">{tpl.name} Wedding Seating Chart</h1>
+        <p class="text-base text-stone-600 leading-relaxed">{tpl.description}</p>
+
+        <div class="flex flex-wrap gap-2">
+          {tpl.bestFor.map((tag) => (
+            <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-700">✓ {tag}</span>
+          ))}
+        </div>
+
+        <div class="pt-2 flex flex-wrap gap-3">
+          <a
+            href={`/editor/?theme=${tpl.slug}&size=${tpl.recommendedSize}`}
+            class="rounded-full bg-[#2F4538] px-7 py-3.5 text-sm font-semibold text-white hover:bg-[#23352B] shadow-xs"
+          >
+            Customize This Template Free →
+          </a>
+          <a
+            href={`/editor/?theme=${tpl.slug}&mode=alphabetical`}
+            class="rounded-full border border-stone-300 bg-white px-5 py-3.5 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+          >
+            Try A–Z Alphabetical Mode
+          </a>
+        </div>
+        <p class="text-xs text-stone-500">
+          🔒 100% locally in your browser · Share read-only proof link with family/planner · No subscription
+        </p>
+
+        <div class="border-t border-stone-100 pt-5 grid gap-3 sm:grid-cols-2 text-xs text-stone-600">
+          <div class="rounded-xl bg-stone-50 p-3.5">
+            <p class="font-bold text-stone-900">Free Online Editor &amp; Draft PDF</p>
+            <p class="mt-1">Paste your guest list, preview live without watermarks, and download a free 72 DPI draft proof.</p>
+          </div>
+          <div class="rounded-xl bg-emerald-50/70 p-3.5">
+            <p class="font-bold text-emerald-950">Pro Print Pack ({SITE.priceDisplay} One-Time)</p>
+            <p class="mt-1">300 DPI Poster PDF (18×24, 24×36, A1, A2) + matching 5×7" Table Number Cards + Cut-Ready Escort Cards.</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-stone-200 bg-[#FAF8F4] p-4 text-xs text-stone-600 space-y-1.5">
+          <p class="font-bold text-stone-900">Print Size &amp; Foam Board Quick Guide</p>
+          <p>• <strong>40–110 Guests:</strong> Export <strong>18×24"</strong> (US) or <strong>A2</strong> (UK/EU) on 3/16" matte foam board.</p>
+          <p>• <strong>110–250 Guests:</strong> Export <strong>24×36"</strong> (US) or <strong>A1</strong> (UK/EU) and toggle <strong>A–Z Alphabetical</strong> so guests spot their table in 3 seconds.</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="mt-12">
+      <h2 class="font-serif text-xl font-bold text-stone-900">More Wedding Seating Chart Themes</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {others.map((o) => (
+          <a href={`/templates/${o.slug}/`} class="rounded-2xl border border-stone-200 bg-white p-4 hover:border-stone-400">
+            <p class="font-serif text-base font-bold text-stone-900">{o.name}</p>
+            <p class="mt-1 text-xs text-stone-500">{o.tagline}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="font-serif text-lg font-bold text-stone-900">Popular Poster Sizes &amp; Guest Counts</h2>
+      <div class="mt-3 flex flex-wrap gap-2">
+        {STYLES.slice(0, 6).map((s) => (
+          <a href={`/styles/${s.slug}/`} class="rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-700 hover:border-[#2F4538]">
+            {s.name} →
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

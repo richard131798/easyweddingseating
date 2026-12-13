@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+---
+
+<BaseLayout
+  title="Refund & Cancellation Policy"
+  description={`Clear 14-day refund and cancellation policy for one-time ${SITE.priceDisplay} Pro Print Pack purchases on ${SITE.name}.`}
+>
+  <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <article class="rounded-2xl border border-stone-200 bg-white p-8 space-y-6 text-sm text-stone-600 leading-relaxed">
+      <header class="border-b border-stone-200 pb-6 space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#2F4538]">Customer Protection</p>
+        <h1 class="font-serif text-3xl font-bold text-stone-900">14-Day Refund &amp; Cancellation Policy</h1>
+        <p class="text-xs text-stone-500">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+      </header>
+
+      <section class="space-y-2.5">
+        <h2 class="font-serif text-lg font-bold text-stone-900">1. 14-Day Satisfaction Guarantee</h2>
+        <p>
+          We want your wedding printing experience to be completely stress-free. You can build your entire seating chart, test every layout, and download a free draft PDF before paying anything. If a one-time {SITE.priceDisplay} Pro Print Pack purchase or exported 300 DPI seating chart PDF does not meet your printing needs—or if you accidentally purchased twice—you may request a full refund within <strong>14 calendar days</strong> of your purchase date.
+        </p>
+      </section>
+
+      <section class="space-y-2.5">
+        <h2 class="font-serif text-lg font-bold text-stone-900">2. How to Request a Refund</h2>
+        <ol class="list-decimal pl-5 space-y-1.5">
+          <li>Email <a href={`mailto:${SITE.email}`} class="font-semibold text-[#2F4538] underline">{SITE.email}</a> with the subject line <em>"Refund Request"</em>.</li>
+          <li>Include your <strong>Order ID</strong> or the <strong>email address</strong> used at checkout (and optionally a brief note on what went wrong so we can assist or fix it).</li>
+          <li>We review and approve eligible requests within 1–2 business days and issue the refund back to your original payment method within <strong>3–5 business days</strong> (bank posting times vary by issuer).</li>
+        </ol>
+      </section>
+
+      <section class="space-y-2.5">
+        <h2 class="font-serif text-lg font-bold text-stone-900">3. Cancellation &amp; No Recurring Billing</h2>
+        <p>
+          {SITE.name} charges a single one-time fee of {SITE.priceDisplay}—there are no subscriptions, trials that convert to paid plans, or automatic renewals. You never need to cancel a recurring charge and will never be billed again automatically. Upon refund completion, the corresponding unlock code is revoked; for full contract terms, see our{' '}
+          <a href="/terms/" class="font-semibold text-[#2F4538] underline">Terms of Service</a>.
+        </p>
+      </section>
+    </article>
+  </div>
+</BaseLayout>

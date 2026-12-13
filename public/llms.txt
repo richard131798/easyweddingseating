@@ -1,0 +1,21 @@
+# EasyWeddingSeating (https://easyweddingseating.com)
+
+> Free browser-based wedding seating chart maker & 300 DPI printable poster PDF generator (18×24", 24×36", A1, A2, US Letter, A4). No account or software required.
+
+## Core Pages
+- Interactive Seating Chart Editor: https://easyweddingseating.com/editor/
+- 12 Printable Wedding Seating Chart Templates: https://easyweddingseating.com/templates/
+- Wedding Styles & Guest Count Layouts: https://easyweddingseating.com/styles/
+- Wedding Seating & Printing Guides: https://easyweddingseating.com/guides/
+
+## Key Features
+- 100% client-side HTML5 Canvas + jsPDF rendering (guest names stay private on your device)
+- Instant CSV / copy-paste guest list importer
+- 1-click toggle between By-Table Layout and A–Z Alphabetical Lookup Layout
+- 12 curated luxury wedding themes (Botanical Eucalyptus, Classic Ivory & Gold, Minimalist Editorial, Dusty Blue, Terracotta, Black-Tie Midnight, etc.)
+- Free 72 DPI preview PDF; $14.90 one-time Print Pack unlocks 300 DPI Poster PDF (18×24, 24×36, A1, A2) + Matching 5×7 Table Number Cards PDF + Cut-Ready Escort Cards PDF.
+
+## Agentic & Read-Only MCP Discovery
+- [AI Catalog (ARD 1.0)](https://easyweddingseating.com/.well-known/ai-catalog.json): Machine-readable catalog of EasyWeddingSeating read-only MCP resources
+- [MCP Server Card](https://easyweddingseating.com/mcp/server-card): SEP-2127 tool schemas and transport metadata
+- [Read-Only MCP Endpoint](https://easyweddingseating.com/mcp): Streamable HTTP JSON-RPC 2.0 endpoint exposing `get_site_overview`

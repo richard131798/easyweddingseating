@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Shared Wedding Seating Chart Preview | EasyWeddingSeating"
+  description="View a shared wedding seating chart proof, search your name to find your table, or continue editing privately in your browser."
+  noindex={true}
+>
+  <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <!-- Top Viral + Cross-Device Handoff Bar -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-5 py-4 shadow-2xs">
+      <div>
+        <span class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+          Shared Read-Only Proof · 100% Serverless &amp; Private
+        </span>
+        <h1 id="share-title" class="mt-1.5 font-serif text-xl sm:text-2xl font-bold text-stone-900">
+          Wedding Seating Chart Preview
+        </h1>
+        <p id="share-meta" class="text-xs text-stone-500">Loading seating chart proof...</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          id="btn-continue-editing"
+          href="/editor/"
+          class="rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-stone-800 hover:bg-stone-50 transition-colors"
+        >
+          Edit on This Device
+        </a>
+        <a
+          href="/editor/"
+          class="rounded-xl bg-[#2F4538] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#23352B] transition-colors shadow-xs"
+        >
+          Create Your Own Free Chart →
+        </a>
+      </div>
+    </div>
+
+    <!-- Partner / Planner Spelling Proofread Strip -->
+    <div class="mb-5 rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+      <span><strong>👥 Partner &amp; Planner Proofread Checklist:</strong> Double-check last-name spellings, plus-ones, table numbers, and VIP/family table placement before sending to print.</span>
+      <span class="font-semibold text-emerald-800">All clear? Click “Edit on This Device” to download 300 DPI PDF →</span>
+    </div>
+
+    <!-- Error / Empty Fallback -->
+    <div id="share-error" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center space-y-3">
+      <h2 class="font-serif text-xl font-bold text-stone-900">No Seating Chart Found in This Link</h2>
+      <p class="text-sm text-stone-600">
+        The link may have been cut off when pasted into a message. Ask the couple to resend the full link, or build your own seating chart free in seconds.
+      </p>
+      <a href="/editor/" class="inline-block rounded-full bg-[#2F4538] px-6 py-2.5 text-sm font-semibold text-white">
+        Open Free Seating Chart Maker →
+      </a>
+    </div>
+
+    <!-- Main Proof + Instant Guest Search -->
+    <div id="share-content" class="grid gap-6 lg:grid-cols-12 items-start">
+      <div class="lg:col-span-5 space-y-4">
+        <div class="rounded-2xl border border-stone-200 bg-white p-5 space-y-3">
+          <h2 class="font-serif text-lg font-bold text-stone-900">Find a Guest or Check Spelling</h2>
+          <p class="text-xs text-stone-500">Type any guest name below to see their assigned table instantly.</p>
+          <input
+            id="guest-search"
+            type="text"
+            placeholder="Search guest name (e.g. Carter)..."
+            class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 focus:border-[#2F4538] focus:bg-white focus:outline-none"
+          />
+          <div id="search-results" class="max-h-72 overflow-y-auto divide-y divide-stone-100 text-sm"></div>
+        </div>
+
+        <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-5 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-900">Planning Your Own Wedding or Event?</p>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Paste your Excel/CSV guest list, pick from 12 print-ready themes, and generate 300 DPI 18×24" or 24×36" posters without Canva alignment headaches.
+          </p>
+          <a href="/editor/" class="inline-block pt-1 text-xs font-bold text-[#2F4538] hover:underline">
+            Try EasyWeddingSeating Free →
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 flex flex-col items-center">
+        <div class="w-full max-w-[540px] rounded-xl bg-white p-2.5 shadow-xl border border-stone-200">
+          <canvas id="share-canvas" class="w-full h-auto block rounded-lg"></canvas>
+        </div>
+        <p class="mt-3 text-[11px] text-stone-400">
+          Rendered 100% locally in your browser · Guest names are encoded only in the link hash and never stored on a server
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { renderSeatingPoster, POSTER_SIZES } from '../lib/seatingRenderer';
+    import { decodeChartState, extractChartHash } from '../lib/shareCodec';
+
+    const encoded = extractChartHash(window.location.hash);
+    const data = decodeChartState(encoded);
+    const errEl = document.getElementById('share-error')!;
+    const contentEl = document.getElementById('share-content')!;
+
+    if (!data) {
+      contentEl.classList.add('hidden');
+      errEl.classList.remove('hidden');
+    } else {
+      const totalGuests = data.tables.reduce((acc, t) => acc + t.guests.length, 0);
+      document.getElementById('share-title')!.textContent = `${data.coupleNames || 'Wedding'} — ${data.headline || 'Seating Chart'}`;
+      document.getElementById('share-meta')!.textContent = `${totalGuests} guests · ${data.tables.length} tables · ${POSTER_SIZES[data.size]?.label || data.size} · ${data.mode === 'alphabetical' ? 'A–Z Alphabetical' : 'By Table'}`;
+      const editBtn = document.getElementById('btn-continue-editing') as HTMLAnchorElement;
+      editBtn.href = `/editor/#c=${encoded}`;
+
+      const canvas = document.getElementById('share-canvas') as HTMLCanvasElement;
+      renderSeatingPoster(canvas, data, { targetWidthPx: 1200, watermark: false });
+
+      const allEntries: { name: string; table: string }[] = [];
+      for (const tb of data.tables) {
+        for (const g of tb.guests) allEntries.push({ name: g, table: tb.name });
+      }
+      const searchEl = document.getElementById('guest-search') as HTMLInputElement;
+      const resEl = document.getElementById('search-results')!;
+
+      function renderList(q = '') {
+        const needle = q.trim().toLowerCase();
+        const filtered = needle
+          ? allEntries.filter((e) => e.name.toLowerCase().includes(needle) || e.table.toLowerCase().includes(needle))
+          : allEntries.slice(0, 30);
+        if (!filtered.length) {
+          resEl.innerHTML = `<p class="py-3 text-xs text-stone-400">No guest matching "${needle}".</p>`;
+          return;
+        }
+        resEl.innerHTML = filtered
+          .map((e) => `<div class="flex items-center justify-between py-2 text-xs"><span class="font-medium text-stone-900">${e.name.replace(/</g, '&lt;')}</span><span class="rounded-full bg-stone-100 px-2.5 py-0.5 font-semibold text-[#2F4538]">${e.table.replace(/</g, '&lt;')}</span></div>`)
+          .join('');
+      }
+      searchEl.addEventListener('input', () => renderList(searchEl.value));
+      renderList('');
+    }
+  </script>
+</BaseLayout>

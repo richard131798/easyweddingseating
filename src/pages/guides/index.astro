@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GUIDES } from '../../data/guides';
+---
+
+<BaseLayout
+  title="Wedding Seating Chart Printing, Sizing & Etiquette Guides (2026)"
+  description="Practical guides for printing 18×24 and 24×36 wedding seating charts at Staples or FedEx, choosing A–Z vs. table order, CSV import, and seating etiquette."
+>
+  <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900">Wedding Seating &amp; Printing Guides</h1>
+    <p class="mt-2 max-w-2xl text-sm sm:text-base text-stone-600">
+      Everything you need to design, proofread, and print a reception seating chart without overpaying specialty print shops.
+    </p>
+    <div class="mt-8 grid gap-5 sm:grid-cols-2">
+      {GUIDES.map((g) => (
+        <a href={`/guides/${g.slug}/`} class="rounded-2xl border border-stone-200 bg-white p-6 hover:border-[#2F4538] transition-all">
+          <span class="rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold text-stone-600">{g.category} · {g.readTime}</span>
+          <h2 class="mt-2.5 font-serif text-lg font-bold text-stone-900 leading-snug">{g.title}</h2>
+          <p class="mt-1.5 text-xs text-stone-600 leading-relaxed">{g.intro}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

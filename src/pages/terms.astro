@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+---
+
+<BaseLayout
+  title="Terms of Service"
+  description={`Terms of Service for ${SITE.name}: wedding seating chart license, 14-day refunds, conduct, warranties, and limitation of liability.`}
+>
+  <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <article class="rounded-2xl border border-stone-200 bg-white p-8 space-y-8 text-sm text-stone-600 leading-relaxed">
+      <header class="border-b border-stone-200 pb-6 space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#2F4538]">Legal Agreement</p>
+        <h1 class="font-serif text-3xl font-bold text-stone-900">Terms of Service</h1>
+        <p class="text-xs text-stone-500">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+      </header>
+
+      <section class="space-y-3">
+        <h2 class="font-serif text-lg font-bold text-stone-900">1. Acceptance of Terms</h2>
+        <p>
+          By accessing or using {SITE.name} (<strong>{SITE.domain}</strong>) or purchasing a Pro Print Pack pass, you agree to be bound by these Terms of Service and our{' '}
+          <a href="/privacy/" class="font-semibold text-[#2F4538] underline">Privacy Policy</a> and{' '}
+          <a href="/refund/" class="font-semibold text-[#2F4538] underline">Refund Policy</a>. If you do not agree with any part of these terms, you must discontinue use of the site immediately.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-serif text-lg font-bold text-stone-900">2. Service Description &amp; License Grant</h2>
+        <p>
+          {SITE.name} provides a browser-based wedding seating chart, table card, and escort card layout studio with Excel/CSV guest import and print-ready 300 DPI PDF exports (including 18×24 and 24×36 poster formats). Free watermarked draft previews are available before purchase so couples and planners can verify layouts first.
+        </p>
+        <p>
+          A one-time {SITE.priceDisplay} purchase grants you a personal, non-exclusive, non-transferable license to create, edit, and print unlimited 300 DPI PDF seating charts, table number cards, and escort cards for your wedding or private event. You may not resell, sublicense, redistribute, or package {SITE.name} templates, layouts, or design assets as standalone digital templates or competing design tools.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-serif text-lg font-bold text-stone-900">3. Pricing, Payment &amp; Digital Delivery</h2>
+        <p>
+          All paid passes on {SITE.name} are billed as a single one-time payment of {SITE.priceDisplay} in USD (plus any applicable sales tax/VAT calculated by our payment processor at checkout). There are no recurring subscriptions or automatic renewal charges. Upon successful payment, your clean 300 DPI export unlock code is activated in your browser and delivered to your checkout email address.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-serif text-lg font-bold text-stone-900">4. Refund &amp; Cancellation Mechanism</h2>
+        <ul class="list-disc pl-5 space-y-2">
+          <li>
+            <strong>14-Day Refund Window:</strong> If a digital purchase or exported print-ready seating chart does not meet your expectations, you may request a full refund within <strong>14 calendar days</strong> of your purchase date.
+          </li>
+          <li>
+            <strong>How to Request a Refund:</strong> Email{' '}
+            <a href={`mailto:${SITE.email}`} class="font-semibold text-[#2F4538] underline">{SITE.email}</a> with the subject line <em>"Refund Request"</em> along with your order ID or the email address used at checkout.
+          </li>
+          <li>
+            <strong>Processing Timeline &amp; Access Revocation:</strong> Approved refunds are issued within <strong>3–5 business days</strong> back to your original payment method (bank posting times vary by issuer). Once refunded, the associated unlock code is deactivated.
+          </li>
+          <li>
+            <strong>Cancellation Mechanism:</strong> Because {SITE.name} uses one-time purchases rather than recurring subscriptions, you will never be billed again automatically and do not need to cancel a recurring plan. You may stop using the service at any time, clear your local browser drafts, or email{' '}
+            <a href={`mailto:${SITE.email}`} class="font-semibold text-[#2F4538] underline">{SITE.email}</a> to request deactivation of your unlock code and deletion of associated support records. See our full{' '}
+            <a href="/refund/" class="font-semibold text-[#2F4538] underline">Refund Policy</a> for details.
+          </li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-serif text-lg font-bold text-stone-900">5. User Conduct, Breach &amp; Account / Access Handling</h2>
+        <p>You agree not to use {SITE.name} to:</p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>Generate unlawful, infringing, or unauthorized third-party copyrighted materials or commercial resale packs.</li>
+          <li>Scrape, reverse-engineer, bypass paywall/unlock mechanisms, or launch automated abusive traffic against our infrastructure.</li>
+          <li>Share, publicly post, or resell single-buyer unlock codes, or initiate fraudulent payment disputes/chargebacks after receiving valid digital goods.</li>
+        </ul>
+        <p>
+          <strong>Enforcement &amp; Handling of Breaches:</strong> If we detect a violation of these Terms, suspected payment fraud, or abuse of unlock codes, {SITE.name} reserves the right to: (a) issue a written notice requiring cure; (b) immediately suspend or permanently revoke the affected unlock code and restrict access to export endpoints; and (c) decline refund eligibility in cases of confirmed fraud, unauthorized redistribution, or chargeback abuse. If you believe an access restriction was applied in error, you may appeal within 14 days by contacting{' '}
+          <a href={`mailto:${SITE.email}`} class="font-semibold text-[#2F4538] underline">{SITE.email}</a>.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-serif text-lg font-bold text-stone-900">6. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+        <p>
+          <strong>Proofreading &amp; Print-Shop Verification:</strong> {SITE.name} provides self-service seating chart formatting tools and poster templates for convenience only. Nothing on {SITE.name} constitutes formal event-planning, venue-safety, or commercial printing advice. You are solely responsible for proofreading all guest name spellings, table numbers, alphabetization, poster trim dimensions, and print-shop bleed requirements prior to sending files to a commercial printer.
+        </p>
+        <p>
+          <strong>"AS IS" Disclaimer:</strong> To the fullest extent permitted by law, {SITE.name} and all templates, layout tools, and PDF exports are provided on an <strong>"AS IS" and "AS AVAILABLE"</strong> basis without warranties of any kind, whether express, implied, or statutory, including implied warranties of merchantability, fitness for a particular purpose, non-infringement, or uninterrupted availability.
+        </p>
+        <p>
+          <strong>Limitation of Liability:</strong> To the maximum extent permitted by applicable law, in no event shall {SITE.name}, its operators, or its service providers be liable for any indirect, incidental, special, consequential, or punitive damages—including foam-board or poster printing costs, rush reprint fees, or event disruptions—arising out of or related to your use of the service. In all cases, our total aggregate liability for any claim arising under these Terms shall not exceed the total amount you actually paid to {SITE.name} in the <strong>twelve (12) months</strong> immediately preceding the event giving rise to the claim (or {SITE.priceDisplay}, whichever is greater).
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-serif text-lg font-bold text-stone-900">7. Intellectual Property, Updates &amp; Contact</h2>
+        <p>
+          All website software, layout code, original templates, and branding remain the intellectual property of {SITE.name}. You retain full ownership of your guest list, table names, and custom wedding text entered into the studio.
+        </p>
+        <p>
+          We may update these Terms from time to time to reflect operational, legal, or payment-processing updates; the latest version will always be posted on this page with an updated effective date. These Terms are governed by applicable commercial law without regard to conflict-of-law principles. For any questions, legal notices, or support inquiries, contact{' '}
+          <a href={`mailto:${SITE.email}`} class="font-semibold text-[#2F4538] underline">{SITE.email}</a>.
+        </p>
+      </section>
+    </article>
+  </div>
+</BaseLayout>

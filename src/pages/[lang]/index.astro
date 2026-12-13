@@ -1,0 +1,374 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TEMPLATES } from '../../data/templates';
+import { STYLES } from '../../data/styles';
+import { LOCALES, NON_EN_LOCALES, type LocaleCode } from '../../lib/i18n';
+import { SITE } from '../../config/site';
+
+export function getStaticPaths() {
+  return NON_EN_LOCALES.map((lang) => ({
+    params: { lang },
+    props: { lang },
+  }));
+}
+
+interface Props {
+  lang: Exclude<LocaleCode, 'en'>;
+}
+
+const { lang } = Astro.props;
+const L = LOCALES[lang];
+const isEs = lang === 'es';
+const isFr = lang === 'fr';
+
+const frFaqs = [
+  {
+    q: 'Comment créer un plan de table de mariage imprimable gratuit en PDF sans inscription ?',
+    a: 'Collez votre liste d’invités depuis Excel ou Google Sheets dans notre éditeur en ligne, choisissez parmi 12 modèles de mariage, basculez entre la vue par Table ou Alphabétique A–Z et téléchargez gratuitement un brouillon PDF sans créer de compte.',
+  },
+  {
+    q: 'Quel format d’affiche choisir pour un plan de table mariage (A1, A2, 50×70 cm) ?',
+    a: 'Pour 40 à 100 invités, choisissez le format A2 (42×59,4 cm) ou 18×24". Pour 110 à 240 invités, optez pour une affiche A1 (59,4×84,1 cm) ou 24×36" imprimée sur carton plume mat (5 mm) à 300 DPI pour une lecture nette à 2 mètres.',
+  },
+  {
+    q: 'Faut-il classer le plan de table mariage par table ou par ordre alphabétique ?',
+    a: 'En dessous de 90 invités, la vue par table est chaleureuse et rapide. Au-delà de 100 invités (12 tables et plus), le classement alphabétique A–Z par nom de famille divise par trois le temps d’attente à l’entrée de la salle.',
+  },
+  {
+    q: 'Que comprend le Pack Impression à 14,90 $ (paiement unique) ?',
+    a: 'Un seul paiement sans abonnement débloque l’affiche PDF 300 DPI sans filigrane dans tous les formats (A1, A2, A4, 18×24", 24×36"), ainsi que les numéros de table 5×7" et marque-places assortis prêts à imprimer.',
+  },
+];
+
+const esFaqs = [
+  {
+    q: '¿Cómo crear un seating plan imprimible gratis en PDF sin registro?',
+    a: 'Abre nuestro organizador de mesas de matrimonio online, pega tu lista de invitados directamente desde Excel o Google Sheets (Nombre + Mesa), elige una de las 12 plantillas de boda, alterna entre vista por Mesas o Alfabética A–Z y descarga un borrador PDF gratis al instante sin crear cuenta.',
+  },
+  {
+    q: '¿Qué tamaño de plano de mesas de boda debo imprimir (18×24", 24×36", A2 o A1)?',
+    a: 'Para bodas de 60 a 100 invitados recomendamos tamaño 18×24" (45×60 cm) o A2 (42×59,4 cm) en cartón pluma mate de 5 mm. Para recepciones de 110 a 200+ invitados elige póster 24×36" (60×90 cm) o A1 (59,4×84,1 cm) a 300 DPI con vista Alfabética A–Z para una lectura cómoda a 2 metros.',
+  },
+  {
+    q: '¿Conviene ordenar el plano de mesas de boda por mesa o por orden alfabético A–Z?',
+    a: 'Hasta 90–100 invitados, el formato por mesas (2 a 3 columnas) es visual y cercano. A partir de 110 invitados (12 mesas o más), el listado alfabético A–Z por apellido reduce a la tercera parte el tiempo de búsqueda en la entrada del salón y evita filas.',
+  },
+  {
+    q: '¿Qué incluye el Pack Impresión de $14.90 y se paga una sola vez?',
+    a: 'Sí, es un pago único sin suscripciones mensuales. Desbloquea tu seating plan imprimible en PDF vectorial 300 DPI sin marca de agua en todos los formatos (18×24", 24×36", A1, A2, Carta y A4), además del PDF de meseros 5×7" y tarjetas de puesto a juego listas para imprimir y cortar.',
+  },
+];
+
+const jsonLd = isEs
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+          { '@type': 'ListItem', position: 2, name: 'Seating Plan Imprimible (ES)', item: `${SITE.url}/es/` },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: esFaqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      },
+    ]
+  : isFr
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Plan de Table Mariage (FR)', item: `${SITE.url}/fr/` },
+          ],
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: frFaqs.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: { '@type': 'Answer', text: f.a },
+          })),
+        },
+      ]
+    : undefined;
+
+const pageTitle = isEs
+  ? 'Seating Plan Imprimible y Plano de Mesas Boda (PDF Gratis)'
+  : isFr
+    ? 'Plan de Table Mariage Imprimable en Ligne (PDF 300 DPI)'
+    : `${L.heroH1}`.slice(0, 58);
+
+const pageDesc = isEs
+  ? 'Crea tu seating plan imprimible y plano de mesas de boda online sin registro: pega Excel, ordena A–Z o por mesas y descarga PDF 300 DPI (A1, A2, 18×24).'
+  : isFr
+    ? 'Créez un plan de table mariage imprimable en 5 min sans inscription : collez Excel, tri A–Z ou par table et exportez en PDF 300 DPI (A1, A2, 18×24, 24×36).'
+    : L.heroSub.length > 155
+      ? L.heroSub.slice(0, 152).replace(/\s+\S*$/, '') + '…'
+      : L.heroSub;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDesc}
+  lang={lang}
+  hreflangBase="/"
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 text-center">
+    <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-900">
+      {L.heroBadge}
+    </span>
+    <h1 class="mx-auto mt-5 max-w-4xl font-serif text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl">
+      {L.heroH1}
+    </h1>
+    <p class="mx-auto mt-5 max-w-2xl text-base text-stone-600 leading-relaxed">
+      {L.heroSub}
+    </p>
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a href="/editor/" class="rounded-full bg-[#2F4538] px-7 py-3.5 text-sm font-semibold text-white hover:bg-[#23352B]">
+        {L.ctaPrimary}
+      </a>
+      <a href="#templates" class="rounded-full border border-stone-300 bg-white px-7 py-3.5 text-sm font-semibold text-stone-800 hover:bg-stone-50">
+        {L.ctaSecondary}
+      </a>
+    </div>
+    <p class="mt-4 text-xs text-stone-500">{L.freePreviewNote} · {L.printPackNote}</p>
+    {isEs && (
+      <div class="mx-auto mt-6 grid max-w-3xl gap-2.5 sm:grid-cols-3 text-left text-xs">
+        <div class="rounded-xl border border-stone-200 bg-white px-4 py-3 shadow-xs">
+          <div class="font-bold text-[#2F4538]">1. Pega Excel o Sheets</div>
+          <div class="mt-0.5 text-stone-600">Importa 60 a 200+ invitados en segundos sin registro ni cuenta.</div>
+        </div>
+        <div class="rounded-xl border border-stone-200 bg-white px-4 py-3 shadow-xs">
+          <div class="font-bold text-[#2F4538]">2. Por Mesas o A–Z</div>
+          <div class="mt-0.5 text-stone-600">Auto-ajusta columnas y tipografía sin descuadres al editar nombres.</div>
+        </div>
+        <div class="rounded-xl border border-stone-200 bg-white px-4 py-3 shadow-xs">
+          <div class="font-bold text-[#2F4538]">3. PDF 300 DPI + Meseros</div>
+          <div class="mt-0.5 text-stone-600">Listo para imprenta en 18×24", 24×36", A2 y A1 (pago único $14.90).</div>
+        </div>
+      </div>
+    )}
+  </section>
+
+  <section id="templates" class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <h2 class="font-serif text-2xl font-bold text-stone-900">{L.templatesHeading}</h2>
+    <p class="mt-1 text-sm text-stone-600">{L.templatesSub}</p>
+    <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {TEMPLATES.map((t) => (
+        <article class="rounded-2xl border border-stone-200 bg-white p-5 flex flex-col justify-between hover:border-stone-400 transition-all">
+          <div>
+            <div class="h-3 rounded-full mb-3" style={`background:${t.palette.primary}`}></div>
+            <h3 class="font-serif text-lg font-bold text-stone-900">
+              <a href={`/${lang}/templates/${t.slug}/`} class="hover:text-[#2F4538]">{t.name}</a>
+            </h3>
+            <p class="mt-1 text-xs text-stone-600">{t.tagline}</p>
+          </div>
+          <div class="mt-4 flex gap-2">
+            <a href={`/editor/?theme=${t.slug}`} class="flex-1 rounded-xl bg-[#2F4538] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#23352B]">
+              {L.customizeThis}
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <h2 class="font-serif text-2xl font-bold text-stone-900">{L.stylesHeading}</h2>
+    <p class="mt-1 text-sm text-stone-600">{L.stylesSub}</p>
+    <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      {STYLES.map((s) => (
+        <a href={`/${lang}/styles/${s.slug}/`} class="rounded-2xl border border-stone-200 bg-white p-4 hover:border-[#2F4538]">
+          <span class="font-mono text-[11px] font-semibold text-emerald-800">{s.recommendedSize}</span>
+          <h3 class="mt-1 text-sm font-bold text-stone-900">{s.name}</h3>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {isEs && (
+    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-8 border-t border-stone-200">
+      <div class="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+        <span class="inline-block rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-900">
+          Guía de Impresión 2026 · 300 DPI Vectorial
+        </span>
+        <h2 class="font-serif text-2xl font-bold text-stone-900">
+          Tabla Comparativa de Tamaños para tu Seating Plan Imprimible (60 a 200 Invitados)
+        </h2>
+        <p class="text-sm text-stone-600 leading-relaxed">
+          Elegir las dimensiones correctas para tu <strong>seating plan imprimible</strong> evita filas en la entrada del banquete y garantiza que familiares mayores lean su mesa sin esfuerzo a dos metros de distancia. Compara los cuatro formatos estándar de imprenta (pulgadas y normas ISO europeas/latinoamericanas) antes de exportar tu PDF:
+        </p>
+        <div class="overflow-x-auto rounded-xl border border-stone-200">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead class="bg-[#2F4538] text-white">
+              <tr>
+                <th class="px-3.5 py-2.5 font-semibold">Tamaño del Póster</th>
+                <th class="px-3.5 py-2.5 font-semibold">Capacidad Ideal</th>
+                <th class="px-3.5 py-2.5 font-semibold">Distribución Recomendada</th>
+                <th class="px-3.5 py-2.5 font-semibold">Soporte de Impresión</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200 bg-white text-stone-700">
+              <tr>
+                <td class="px-3.5 py-2.5 font-bold text-stone-900">18×24" (45×60 cm)</td>
+                <td class="px-3.5 py-2.5 font-semibold">60 – 90 invitados (6–10 mesas)</td>
+                <td class="px-3.5 py-2.5">Vista por Mesas en 2–3 columnas</td>
+                <td class="px-3.5 py-2.5">Cartón pluma mate 5 mm (foam board)</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2.5 font-bold text-stone-900">A2 (42×59,4 cm)</td>
+                <td class="px-3.5 py-2.5 font-semibold">60 – 100 invitados (6–11 mesas)</td>
+                <td class="px-3.5 py-2.5">Por Mesas (estándar imprenta ES/LATAM)</td>
+                <td class="px-3.5 py-2.5">Cartón pluma mate o papel 250 g en marco</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2.5 font-bold text-stone-900">24×36" (60×90 cm)</td>
+                <td class="px-3.5 py-2.5 font-semibold">110 – 180 invitados (12–20 mesas)</td>
+                <td class="px-3.5 py-2.5">Por Mesas (4 col.) o Alfabético A–Z</td>
+                <td class="px-3.5 py-2.5">Cartón pluma rígido mate sobre caballete</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2.5 font-bold text-stone-900">A1 (59,4×84,1 cm)</td>
+                <td class="px-3.5 py-2.5 font-semibold">140 – 200+ invitados (15–25 mesas)</td>
+                <td class="px-3.5 py-2.5">Alfabético A–Z por apellido (3× más rápido)</td>
+                <td class="px-3.5 py-2.5">PVC Forex 3 mm o cartón pluma antirreflejo</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-stone-500">
+          Consejo de imprenta: evita el laminado brillante en bodas al aire libre o bajo focos cálidos; el acabado mate elimina reflejos en las fotos de boda y mejora la legibilidad.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-stone-200 bg-[#FAF8F5] p-6 space-y-5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#2F4538]">Lista de Verificación Paso a Paso</span>
+          <h2 class="mt-1 font-serif text-2xl font-bold text-stone-900">
+            Cómo Hacer tu Plano de Mesas de Boda Online sin Estrés (Checklist en 4 Pasos)
+          </h2>
+          <p class="mt-1.5 text-sm text-stone-600 leading-relaxed">
+            Nuestro <strong>organizador de mesas de matrimonio</strong> automatiza el diseño para que puedas mover invitados hasta el último día sin rehacer cuadros de texto manualmente:
+          </p>
+        </div>
+        <ol class="grid gap-4 sm:grid-cols-2 text-left text-sm text-stone-700">
+          <li class="rounded-xl border border-stone-200 bg-white p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2F4538]">Paso 1 · Cierra Confirmaciones y Pega tu Excel</div>
+            <p class="mt-1.5 text-xs leading-relaxed">Agrupa parejas, familias y amigos por mesa en Excel o Google Sheets (formato <code>Nombre, Mesa</code>) y pégalos en el editor en línea sin crear cuenta ni subir archivos sensibles a servidores.</p>
+          </li>
+          <li class="rounded-xl border border-stone-200 bg-white p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2F4538]">Paso 2 · Elige Vista por Mesas o Alfabética A–Z</div>
+            <p class="mt-1.5 text-xs leading-relaxed">Si tu matrimonio supera los 100 invitados, activa el modo <strong>Alfabético A–Z</strong> con un solo clic para que cada invitado localice su apellido en menos de 5 segundos al entrar al salón.</p>
+          </li>
+          <li class="rounded-xl border border-stone-200 bg-white p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2F4538]">Paso 3 · Revisa Ortografía y Cambios de Última Hora</div>
+            <p class="mt-1.5 text-xs leading-relaxed">Descarga el borrador PDF gratuito para confirmar acentos, apellidos compuestos, mesa presidencial y número total de sillas con el catering antes de imprimir.</p>
+          </li>
+          <li class="rounded-xl border border-stone-200 bg-white p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2F4538]">Paso 4 · Exporta en 300 DPI + Meseros a Juego</div>
+            <p class="mt-1.5 text-xs leading-relaxed">Envía el PDF 300 DPI (18×24", 24×36", A2 o A1) a tu copistería local 5 días antes de la boda junto con los meseros 5×7" y tarjetas de puesto incluidas en el Pack Impresión ($14.90 pago único).</p>
+          </li>
+        </ol>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="/editor/" class="inline-block rounded-full bg-[#2F4538] px-6 py-3 text-xs font-semibold text-white hover:bg-[#23352B]">
+            Abrir Organizador de Mesas de Boda Gratis →
+          </a>
+          <span class="text-xs text-stone-500">Sin registro · Edición ilimitada en tu navegador</span>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+        <h2 class="font-serif text-2xl font-bold text-stone-900">
+          ¿Por Qué Usar un Plano de Mesas de Boda Online en Lugar de Canva o Word?
+        </h2>
+        <div class="grid gap-4 sm:grid-cols-3 text-xs leading-relaxed text-stone-600">
+          <div class="rounded-xl bg-stone-50 p-4 border border-stone-100">
+            <div class="font-bold text-stone-900">Cero Descuadres al Añadir Invitados</div>
+            <p class="mt-1.5">En Canva o Word, sumar una pareja a la Mesa 4 obliga a mover manualmente todas las cajas restantes. Aquí las columnas y el tamaño de letra se equilibran automáticamente.</p>
+          </div>
+          <div class="rounded-xl bg-stone-50 p-4 border border-stone-100">
+            <div class="font-bold text-stone-900">Cambio Instantáneo a Lista A–Z</div>
+            <p class="mt-1.5">Ordenar 160 nombres por apellido a mano tarda horas y genera errores. Con nuestro organizador alternas entre Mesas y A–Z en un segundo con la misma lista.</p>
+          </div>
+          <div class="rounded-xl bg-stone-50 p-4 border border-stone-100">
+            <div class="font-bold text-stone-900">Sin Suscripción Mensual ni Registro</div>
+            <p class="mt-1.5">Solo te casas una vez: prueba el editor gratis y, cuando tu lista esté confirmada, desbloquea todos los tamaños 300 DPI y meseros con un único pago de $14.90.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="font-serif text-2xl font-bold text-stone-900">Preguntas Frecuentes sobre el Seating Plan Imprimible</h2>
+        {esFaqs.map((f) => (
+          <details class="rounded-xl border border-stone-200 bg-white p-4">
+            <summary class="cursor-pointer font-bold text-sm text-stone-900">{f.q}</summary>
+            <p class="mt-2 text-sm text-stone-600 leading-relaxed">{f.a}</p>
+          </details>
+        ))}
+      </div>
+
+      <div class="rounded-2xl bg-[#2F4538] p-7 text-center text-white">
+        <h2 class="font-serif text-2xl font-bold">Diseña Hoy tu Plano de Mesas de Boda Imprimible</h2>
+        <p class="mx-auto mt-2 max-w-xl text-sm text-emerald-100">
+          Pega tu lista desde Excel, elige entre 12 estilos editoriales y descarga tu borrador gratis ahora mismo.
+        </p>
+        <a href="/editor/" class="mt-5 inline-block rounded-full bg-white px-7 py-3 text-sm font-bold text-[#2F4538] hover:bg-stone-100 transition">
+          Empezar Seating Plan Gratis →
+        </a>
+      </div>
+    </section>
+  )}
+
+  {isFr && (
+    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-8 border-t border-stone-200">
+      <div class="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+        <h2 class="font-serif text-2xl font-bold text-stone-900">Guide des Formats pour votre Plan de Table Mariage (300 DPI)</h2>
+        <p class="text-sm text-stone-600 leading-relaxed">
+          Un <strong>plan de table mariage imprimable</strong> bien proportionné fluidifie l’accueil du dîner. Choisissez votre format selon le nombre d’invités avant d’envoyer le PDF à votre imprimeur local :
+        </p>
+        <div class="overflow-x-auto rounded-xl border border-stone-200">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead class="bg-[#2F4538] text-white">
+              <tr>
+                <th class="px-3.5 py-2.5 font-semibold">Nombre d’invités</th>
+                <th class="px-3.5 py-2.5 font-semibold">Format Recommandé</th>
+                <th class="px-3.5 py-2.5 font-semibold">Disposition Idéale</th>
+                <th class="px-3.5 py-2.5 font-semibold">Support d’Impression</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200 bg-white text-stone-700">
+              <tr><td class="px-3.5 py-2.5 font-semibold">30 – 90 invités</td><td class="px-3.5 py-2.5">A2 (42×59,4 cm) ou 18×24"</td><td class="px-3.5 py-2.5">Par Table (2–3 colonnes)</td><td class="px-3.5 py-2.5">Carton plume mat 5 mm (anti-reflet)</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-semibold">95 – 160 invités</td><td class="px-3.5 py-2.5">A1 (59,4×84,1 cm) ou 24×36"</td><td class="px-3.5 py-2.5">Par Table ou Alphabétique A–Z</td><td class="px-3.5 py-2.5">Carton plume mat sur chevalet</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-semibold">165 – 250+ invités</td><td class="px-3.5 py-2.5">A1 ou 24×36" (Alphabétique)</td><td class="px-3.5 py-2.5">Alphabétique A–Z (3× plus rapide)</td><td class="px-3.5 py-2.5">Carton plume rigide mat</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pt-1">
+          <a href="/editor/" class="inline-block rounded-full bg-[#2F4538] px-6 py-3 text-xs font-semibold text-white hover:bg-[#23352B]">
+            Ouvrir le Créateur de Plan de Table Gratuit →
+          </a>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="font-serif text-2xl font-bold text-stone-900">Questions Fréquentes — Plan de Table Mariage</h2>
+        {frFaqs.map((f) => (
+          <details class="rounded-xl border border-stone-200 bg-white p-4">
+            <summary class="cursor-pointer font-bold text-sm text-stone-900">{f.q}</summary>
+            <p class="mt-2 text-sm text-stone-600 leading-relaxed">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>
